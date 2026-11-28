@@ -12,7 +12,7 @@
     <string name="nav_languages">离线语系</string>
     <string name="nav_models">词库模型</string>
     <string name="nav_backup">备份</string>
-    <string name="nav_about">主题更新</string>
+    <string name="nav_about">主题关于</string>
     <string name="layout_single_pane"> 单栏</string>
     <string name="layout_side_by_side"> 并排</string>
     <string name="ui_language_title">界面语言</string>
@@ -259,7 +259,7 @@
     <string name="theme_orange">橘色灰黑底 (Orange Charcoal)</string>
 
     <!-- Update & About Screen -->
-    <string name="about_play_title">版本信息与 Google Play 更新</string>
+    <string name="about_play_title">版本信息与 GitHub 项目</string>
     <string name="about_current_version">当前安装版本：v%1$s (Code %2$d)</string>
     <string name="about_play_desc">此为 Google Play 商店发行版本，所有版本更新均通过 Google Play 安全推送。</string>
     <string name="about_play_btn">前往 Google Play 更新 ↗</string>

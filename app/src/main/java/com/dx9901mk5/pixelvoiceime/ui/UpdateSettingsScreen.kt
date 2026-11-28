@@ -152,28 +152,16 @@ fun UpdateSettingsScreen(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = stringResource(R.string.about_play_desc),
+                        text = VoiceImeConfig.DEFAULT_GITHUB_REPO,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Button(
+                        onClick = {
+                            openExternalUrl(VoiceImeConfig.DEFAULT_GITHUB_REPO)
+                        }
                     ) {
-                        Button(
-                            onClick = {
-                                openExternalUrl("https://play.google.com/store/apps/details?id=${context.packageName}")
-                            }
-                        ) {
-                            Text(stringResource(R.string.about_play_btn))
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                openExternalUrl(VoiceImeConfig.DEFAULT_GITHUB_REPO)
-                            }
-                        ) {
-                            Text(stringResource(R.string.about_github_project_btn))
-                        }
+                        Text(stringResource(R.string.about_github_project_btn))
                     }
                 }
             }

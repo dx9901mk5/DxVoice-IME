@@ -259,7 +259,7 @@
     <string name="theme_orange">オレンジチャコール (Orange Charcoal)</string>
 
     <!-- Update & About Screen -->
-    <string name="about_play_title">バージョン情報と Google Play 更新</string>
+    <string name="about_play_title">バージョン情報と GitHub プロジェクト</string>
     <string name="about_current_version">現在のバージョン：v%1$s (Code %2$d)</string>
     <string name="about_play_desc">Google Play 配信版です。すべてのアップデートは Google Play 経由で安全に配信されます。</string>
     <string name="about_play_btn">Google Play で更新 ↗</string>

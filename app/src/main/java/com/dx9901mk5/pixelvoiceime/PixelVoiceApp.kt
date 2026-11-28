@@ -53,7 +53,9 @@ class PixelVoiceApp : Application() {
         entitlementManager = ProEntitlementManager(this)
         voiceprintManager = VoiceprintManager(this, modelManager)
 
-        if (!BuildConfig.IS_PLAY_BUILD && prefs.config.value.autoUpdateEnabled) {
+        if (BuildConfig.IS_PLAY_BUILD) {
+            AutoUpdateWorker.cancel(this)
+        } else if (prefs.config.value.autoUpdateEnabled) {
             AutoUpdateWorker.schedule(this)
         }
     }

@@ -13,6 +13,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.dx9901mk5.pixelvoiceime.BuildConfig
 import com.dx9901mk5.pixelvoiceime.data.VoiceImePrefs
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -27,6 +28,10 @@ class AutoUpdateWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        if (BuildConfig.IS_PLAY_BUILD) {
+            cancel(applicationContext)
+            return Result.success()
+        }
         val prefs = VoiceImePrefs(applicationContext)
         val config = prefs.config.value
         if (!config.autoUpdateEnabled) return Result.success()
