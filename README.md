@@ -11,11 +11,30 @@
 
 ### 📲 下載與加入 Google Play 封閉測試
 
-本專案已改為透過 **Google Play 商店** 統一安全發行（GitHub 不再提供 APK 檔案）。請依序透過以下三個連結加入測試並下載安裝：
+本專案輸入法本體改為透過 **Google Play 商店** 統一安全發行。請依序透過以下三個連結加入測試並下載安裝：
 
 1. **加入 Google 測試群組**：https://groups.google.com/g/dx-file-manager-testers
 2. **申請成為測試人員（網頁加入）**：https://play.google.com/apps/testing/com.dx9901mk5.pixelvoiceime
 3. **Google Play App 下載連結**：https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
+
+### 🩺 遇到異常？下載「DxVoice 診斷助手」輔助 APK（Shizuku 一鍵回報 Log）
+
+若您在使用 `DxVoice-IME` 時遇到收音異常、閃退、延遲或其他問題，可安裝本專案提供的輕量開源輔助工具 **DxVoice 診斷助手（`log-helper/`）**，免 Root 搭配 Shizuku 協助擷取異常期間的 Log 與輸入法設定回報給開發者：
+
+- **診斷助手 Release 頁面**：https://github.com/dx9901mk5/DxVoice-IME/releases/tag/log-helper-v1.0.0
+- **直接下載 APK**：https://github.com/dx9901mk5/DxVoice-IME/releases/download/log-helper-v1.0.0/DxVoice-LogHelper-v1.0.0.apk
+- **詳細說明與原始碼**：[log-helper/README.md](log-helper/README.md)
+
+**4 步驟快速使用**：
+1. 先啟動 **Shizuku**（無線除錯即可），開啟「DxVoice 診斷助手」並點擊 **「一鍵授權 Shizuku」**。
+2. 點擊 **「開始偵測 Log」**，確認通知欄出現「DxVoice 異常 Log 偵測中」提示後可縮小本 App。
+3. 切回 LINE／瀏覽器等 App 正常操作 `DxVoice-IME` 讓異常重現。
+4. 下拉通知欄**點擊該通知**，系統將自動抓取問題期間的技術 Log 與輸入法設定，並**直接開啟 Gmail 填妥收件人（`dx9901mk5@gmail.com`）與 `.txt` 附件**；您可先在 App 內預覽全文，最後是否點擊「傳送」完全由您決定。
+
+**隱私安全承諾（不涉及個人隱私）**：
+- 僅於使用者手動啟動與點擊抓取時運作，絕不背景偷錄、絕不自動寄出。
+- 嚴格過濾僅保留 `DxVoice-IME` 設定開關、離線語言包安裝狀態與系統語音／音訊／輸入法除錯事件；**絕不收集**您講過的話、輸入的文字、密碼、簡訊、通知、聯絡人、自訂詞庫字詞、聲紋向量，也不會讀取任何 API Key 原文（僅顯示已設定／未設定）。
+- 採用固定開發者憑證簽章（`SHA-256: 77:41:24:FC:…:7A:69:BF`），並內建 GitHub 自動檢查更新與進度條下載安裝功能。
 
 ### ✨ 核心特色
 
@@ -41,11 +60,19 @@
 
 ### 📲 Download & Join Google Play Closed Testing
 
-This app is distributed exclusively through **Google Play** (no APK files are hosted on GitHub). Join the closed beta in 3 steps:
+The main keyboard app is distributed through **Google Play**. Join the closed beta in 3 steps:
 
 1. **Join the Google Testing Group**: https://groups.google.com/g/dx-file-manager-testers
 2. **Opt-in as a Tester (Web)**: https://play.google.com/apps/testing/com.dx9901mk5.pixelvoiceime
 3. **Download on Google Play**: https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
+
+### 🩺 Experiencing Issues? Download DxVoice Log Helper APK (Shizuku Diagnostic Tool)
+
+If you encounter microphone, recognition, or crash issues, install our lightweight open-source companion APK (**DxVoice Log Helper**, source in [log-helper/](log-helper/README.md)) to capture sanitized logs & app settings via Shizuku (no root required) and open a pre-filled Gmail draft to `dx9901mk5@gmail.com` (**never auto-sent; you review and tap Send yourself**):
+
+- **Release Page**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/log-helper-v1.0.0
+- **Direct APK Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/download/log-helper-v1.0.0/DxVoice-LogHelper-v1.0.0.apk
+- **Privacy Guarantee**: Never collects spoken/typed text, passwords, SMS, notifications, contacts, custom dictionary words, voiceprint vectors, or raw API keys. Uses a fixed signing certificate with built-in GitHub update check and progress-bar installer.
 
 ### ✨ Key Features
 

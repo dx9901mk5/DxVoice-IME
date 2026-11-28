@@ -1,0 +1,2 @@
+-keep class com.dx9901mk5.dxvoiceloghelper.shizuku.** { *; }
+-keep class rikka.shizuku.** { *; }
