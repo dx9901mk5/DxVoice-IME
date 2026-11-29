@@ -298,6 +298,17 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
             }
         }
 
+        fun switchToTargetIme(targetImeId: String): Boolean {
+            if (targetImeId.isBlank()) return false
+            val svc = instance ?: return false
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+            return try {
+                svc.softKeyboardController.switchToInputMethod(targetImeId)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         fun armAutoSelectPickerWindow(durationMs: Long = 2200L) {
             val svc = instance ?: return
             autoSelectDeadlineUptimeMs = SystemClock.uptimeMillis() + durationMs

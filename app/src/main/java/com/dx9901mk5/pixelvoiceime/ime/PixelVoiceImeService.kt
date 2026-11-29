@@ -1204,14 +1204,38 @@ class PixelVoiceImeService : InputMethodService() {
     }
 
     /**
-     * Switches immediately back to the previous input method remembered by Android,
-     * with safe fallbacks for OEM ROMs.
+     * Switches immediately back to the previous input method remembered by DxVoice-IME / Android.
+     * Directly targets the remembered external IME ID first so Android never gets trapped cycling
+     * between DxVoice-IME's own zh_TW / en_US subtypes (confirmed on vivo Android 17 logs).
      */
     private fun returnToPreviousInputMethod() {
         stopAllListening()
         cancelPendingJobs()
         currentInputConnection?.finishComposingText()
 
+        val targetImeId = resolveTargetPreviousImeId()
+        if (!targetImeId.isNullOrBlank()) {
+            // Path 1: Android 11+ Accessibility SoftKeyboardController direct switch (most reliable on OEM ROMs)
+            val a11ySwitched = runCatching {
+                PixelVoiceAccessibilityService.switchToTargetIme(targetImeId)
+            }.getOrDefault(false)
+            if (a11ySwitched) {
+                Log.i("DxVoiceDiag", "returnToPreviousInputMethod via a11y -> $targetImeId")
+                return
+            }
+
+            // Path 2: Direct InputMethodService.switchInputMethod(id) — bypasses subtype cycling
+            val directSwitched = runCatching {
+                switchInputMethod(targetImeId)
+                true
+            }.getOrDefault(false)
+            if (directSwitched) {
+                Log.i("DxVoiceDiag", "returnToPreviousInputMethod via switchInputMethod -> $targetImeId")
+                return
+            }
+        }
+
+        // Path 3: Standard Android switchToPreviousInputMethod (verify it didn't just switch own subtype)
         val switched = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 switchToPreviousInputMethod()
@@ -1225,27 +1249,53 @@ class PixelVoiceImeService : InputMethodService() {
             false
         }
 
-        if (!switched) {
-            val nextOk = try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    switchToNextInputMethod(false)
-                } else false
-            } catch (_: Exception) {
-                false
-            }
-            if (!nextOk) {
+        val stillOwnIme = PixelVoiceAccessibilityService.isOwnImeCurrentlyActive(this)
+        if (!switched || stillOwnIme) {
+            Log.w("DxVoiceDiag", "returnToPreviousInputMethod fallback to picker (switched=$switched, stillOwnIme=$stillOwnIme)")
+            runCatching {
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()
             }
         }
     }
 
+    private fun isNonKeyboardHelperIme(id: String, pkg: String): Boolean {
+        return pkg == packageName ||
+            pkg == "com.google.android.gms" ||
+            id.contains("AutofillInputMethodService", ignoreCase = true) ||
+            id.contains("VoiceInputMethodService", ignoreCase = true)
+    }
+
+    private fun resolveTargetPreviousImeId(): String? {
+        return runCatching {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+            val enabled = imm.enabledInputMethodList
+            val remembered = app.prefs.config.value.previousImeId
+            if (remembered.isNotBlank() &&
+                !remembered.contains(packageName) &&
+                enabled.any { it.id == remembered }
+            ) {
+                return@runCatching remembered
+            }
+            val candidates = enabled.filterNot { isNonKeyboardHelperIme(it.id, it.packageName) }
+            val preferred = candidates.firstOrNull {
+                it.packageName == "com.google.android.inputmethod.latin"
+            } ?: candidates.firstOrNull()
+                ?: enabled.firstOrNull { it.packageName != packageName }
+            preferred?.id
+        }.getOrNull()
+    }
+
     private fun detectAndRememberOtherIme() {
         try {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             val enabled = imm.enabledInputMethodList
-            val other = enabled.firstOrNull { it.packageName != packageName }
-            if (other != null && app.prefs.config.value.previousImeLabel.isBlank()) {
+            val candidates = enabled.filterNot { isNonKeyboardHelperIme(it.id, it.packageName) }
+            val other = candidates.firstOrNull {
+                it.packageName == "com.google.android.inputmethod.latin"
+            } ?: candidates.firstOrNull()
+                ?: enabled.firstOrNull { it.packageName != packageName }
+            if (other != null && app.prefs.config.value.previousImeId.isBlank()) {
                 val label = other.loadLabel(packageManager).toString()
                 app.prefs.rememberPreviousIme(other.id, label)
             }
