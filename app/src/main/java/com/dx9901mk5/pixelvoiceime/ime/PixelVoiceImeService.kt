@@ -73,6 +73,7 @@ class PixelVoiceImeService : InputMethodService() {
     private var warmupJob: Job? = null
     private var clauseChainJob: Job? = null
     private var sessionOpenJob: Job? = null
+    private var returnSwitchJob: Job? = null
     @Volatile
     private var activeStreamingSession: LocalStreamingAsrEngine.StreamingSession? = null
     private val streamedCloudClauses = mutableListOf<String>()
@@ -318,6 +319,8 @@ class PixelVoiceImeService : InputMethodService() {
     }
 
     private fun startListeningSession() {
+        returnSwitchJob?.cancel()
+        returnSwitchJob = null
         stopAllListening()
         cancelPendingJobs()
         lastCommittedLength = 0
@@ -1425,49 +1428,84 @@ class PixelVoiceImeService : InputMethodService() {
         currentInputConnection?.finishComposingText()
 
         val targetImeId = resolveTargetPreviousImeId()
-        if (!targetImeId.isNullOrBlank()) {
-            // Path 1: Android 11+ Accessibility SoftKeyboardController direct switch (most reliable on OEM ROMs)
-            val a11ySwitched = runCatching {
-                PixelVoiceAccessibilityService.switchToTargetIme(targetImeId)
+        returnSwitchJob?.cancel()
+        // Each path is verified against the real active IME before moving on: several OEM ROMs return
+        // "success" (or throw nothing) while silently ignoring the request, which used to leave the user
+        // stuck on DxVoice-IME or dropped straight into the system picker.
+        returnSwitchJob = serviceScope.launch {
+            if (!targetImeId.isNullOrBlank()) {
+                val attempts: List<Pair<String, () -> Boolean>> = listOf(
+                    "switchInputMethod" to {
+                        switchInputMethod(targetImeId)
+                        true
+                    },
+                    "a11y" to { PixelVoiceAccessibilityService.switchToTargetIme(targetImeId) },
+                    "secureSettings" to {
+                        android.provider.Settings.Secure.putString(
+                            contentResolver,
+                            android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,
+                            targetImeId
+                        )
+                    }
+                )
+                for ((name, attempt) in attempts) {
+                    val invoked = runCatching { attempt() }.getOrElse { e ->
+                        Log.w("DxVoiceDiag", "returnToPreviousInputMethod $name threw ${e.javaClass.simpleName}: ${e.message}")
+                        false
+                    }
+                    if (!invoked) continue
+                    if (awaitLeftOwnIme()) {
+                        Log.i("DxVoiceDiag", "returnToPreviousInputMethod via $name -> $targetImeId")
+                        return@launch
+                    }
+                    Log.w("DxVoiceDiag", "returnToPreviousInputMethod $name reported success but IME unchanged")
+                }
+            }
+
+            // Standard Android previous-IME switch (verified so it cannot just cycle our own subtypes)
+            val switched = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    switchToPreviousInputMethod()
+                } else {
+                    @Suppress("DEPRECATION")
+                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                    val token = window?.window?.attributes?.token
+                    if (token != null) imm.switchToLastInputMethod(token) else false
+                }
             }.getOrDefault(false)
-            if (a11ySwitched) {
-                Log.i("DxVoiceDiag", "returnToPreviousInputMethod via a11y -> $targetImeId")
-                return
+            if (switched && awaitLeftOwnIme()) {
+                Log.i("DxVoiceDiag", "returnToPreviousInputMethod via switchToPreviousInputMethod")
+                return@launch
             }
 
-            // Path 2: Direct InputMethodService.switchInputMethod(id) — bypasses subtype cycling
-            val directSwitched = runCatching {
-                switchInputMethod(targetImeId)
-                true
-            }.getOrDefault(false)
-            if (directSwitched) {
-                Log.i("DxVoiceDiag", "returnToPreviousInputMethod via switchInputMethod -> $targetImeId")
-                return
-            }
-        }
-
-        // Path 3: Standard Android switchToPreviousInputMethod (verify it didn't just switch own subtype)
-        val switched = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                switchToPreviousInputMethod()
-            } else {
-                @Suppress("DEPRECATION")
-                val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                val token = window?.window?.attributes?.token
-                if (token != null) imm.switchToLastInputMethod(token) else false
-            }
-        } catch (_: Exception) {
-            false
-        }
-
-        val stillOwnIme = PixelVoiceAccessibilityService.isOwnImeCurrentlyActive(this)
-        if (!switched || stillOwnIme) {
-            Log.w("DxVoiceDiag", "returnToPreviousInputMethod fallback to picker (switched=$switched, stillOwnIme=$stillOwnIme)")
+            // Last resort: system picker, with the accessibility service tapping the remembered keyboard for the user
+            val armed = !targetImeId.isNullOrBlank() &&
+                PixelVoiceAccessibilityService.armAutoSelectTargetIme(
+                    targetImeId = targetImeId,
+                    targetLabel = resolveImeLabel(targetImeId)
+                )
+            Log.w("DxVoiceDiag", "returnToPreviousInputMethod fallback to picker (target=$targetImeId, a11yAutoSelect=$armed)")
             runCatching {
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()
             }
         }
+    }
+
+    private suspend fun awaitLeftOwnIme(): Boolean {
+        repeat(6) {
+            delay(60L)
+            if (!PixelVoiceAccessibilityService.isOwnImeCurrentlyActive(this)) return true
+        }
+        return false
+    }
+
+    private fun resolveImeLabel(imeId: String): String {
+        return runCatching {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.enabledInputMethodList.firstOrNull { it.id == imeId }
+                ?.loadLabel(packageManager)?.toString()
+        }.getOrNull().orEmpty().ifBlank { app.prefs.config.value.previousImeLabel }
     }
 
     private fun isNonKeyboardHelperIme(id: String, pkg: String, label: String = ""): Boolean {

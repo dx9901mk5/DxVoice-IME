@@ -29,11 +29,11 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
     private val pickerPollRunnable = object : Runnable {
         override fun run() {
             if (SystemClock.uptimeMillis() > autoSelectDeadlineUptimeMs) {
-                autoSelectDeadlineUptimeMs = 0L
+                clearAutoSelect()
                 return
             }
             if (tryAutoClickOwnImeInPicker()) {
-                autoSelectDeadlineUptimeMs = 0L
+                clearAutoSelect()
                 return
             }
             mainHandler.postDelayed(this, 75L)
@@ -55,7 +55,7 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
             updateKeyboardVisibility()
             if (autoSelectDeadlineUptimeMs > SystemClock.uptimeMillis()) {
                 if (tryAutoClickOwnImeInPicker()) {
-                    autoSelectDeadlineUptimeMs = 0L
+                    clearAutoSelect()
                     mainHandler.removeCallbacks(pickerPollRunnable)
                 }
             }
@@ -76,7 +76,7 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
     private fun cleanupInstance() {
         mainHandler.removeCallbacksAndMessages(null)
-        autoSelectDeadlineUptimeMs = 0L
+        clearAutoSelect()
         if (instance === this) {
             instance = null
         }
@@ -112,8 +112,16 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
         mainHandler.postDelayed(pickerPollRunnable, 60L)
     }
 
+    /**
+     * Polls the system IME picker and taps the armed entry: DxVoice-IME by default, or the remembered
+     * external keyboard when returning from voice input ([armAutoSelectTargetIme]).
+     */
     private fun tryAutoClickOwnImeInPicker(): Boolean {
-        if (isOwnImeCurrentlyActive(this)) {
+        val targetId = autoSelectTargetImeId
+        val targetLabel = autoSelectTargetLabel
+        if (targetId == null) {
+            if (isOwnImeCurrentlyActive(this)) return true
+        } else if (isImePackageActive(this, targetId.substringBefore('/'))) {
             return true
         }
         val winList = runCatching { windows }.getOrNull().orEmpty()
@@ -141,7 +149,11 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
         val imeLabel = getString(R.string.ime_name)
         for (root in roots) {
-            val targetNode = findImeItemNode(root, imeLabel)
+            val targetNode = if (targetId == null) {
+                findImeItemNode(root, imeLabel)
+            } else {
+                findExternalImeItemNode(root, targetLabel.orEmpty())
+            }
             if (targetNode != null && performClickUpHierarchy(targetNode)) {
                 return true
             }
@@ -192,6 +204,18 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
         return searchNodeRecursive(root, 0)
     }
 
+    private fun findExternalImeItemNode(root: AccessibilityNodeInfo, label: String): AccessibilityNodeInfo? {
+        if (label.isBlank()) return null
+        return runCatching { root.findAccessibilityNodeInfosByText(label) }
+            .getOrNull()
+            .orEmpty()
+            .firstOrNull { node ->
+                val text = node.text?.toString().orEmpty()
+                val desc = node.contentDescription?.toString().orEmpty()
+                !text.contains("DxVoice", ignoreCase = true) && !desc.contains("DxVoice", ignoreCase = true)
+            }
+    }
+
     private fun searchNodeRecursive(node: AccessibilityNodeInfo?, depth: Int): AccessibilityNodeInfo? {
         if (node == null || depth > 12) return null
         val text = node.text?.toString().orEmpty()
@@ -230,6 +254,27 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
         @Volatile
         private var autoSelectDeadlineUptimeMs: Long = 0L
+
+        /** null = auto-select DxVoice-IME; otherwise the external keyboard to return to. */
+        @Volatile
+        private var autoSelectTargetImeId: String? = null
+
+        @Volatile
+        private var autoSelectTargetLabel: String? = null
+
+        private fun clearAutoSelect() {
+            autoSelectDeadlineUptimeMs = 0L
+            autoSelectTargetImeId = null
+            autoSelectTargetLabel = null
+        }
+
+        private fun isImePackageActive(context: Context, pkg: String): Boolean {
+            if (pkg.isBlank()) return false
+            val activeIme = runCatching {
+                Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
+            }.getOrDefault("")
+            return activeIme.substringBefore('/') == pkg
+        }
 
         fun isRunning(): Boolean = instance != null
 
@@ -362,8 +407,28 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
         fun armAutoSelectPickerWindow(durationMs: Long = 2200L) {
             val svc = instance ?: return
+            autoSelectTargetImeId = null
+            autoSelectTargetLabel = null
             autoSelectDeadlineUptimeMs = SystemClock.uptimeMillis() + durationMs
             svc.startPickerPoll()
+        }
+
+        /**
+         * Arms the picker poller to tap the remembered external keyboard (e.g. Gboard) instead of DxVoice-IME.
+         * Returns false when the accessibility service is not connected or the label is unknown.
+         */
+        fun armAutoSelectTargetIme(
+            targetImeId: String,
+            targetLabel: String,
+            durationMs: Long = 2500L
+        ): Boolean {
+            val svc = instance ?: return false
+            if (targetImeId.isBlank() || targetLabel.isBlank()) return false
+            autoSelectTargetImeId = targetImeId
+            autoSelectTargetLabel = targetLabel
+            autoSelectDeadlineUptimeMs = SystemClock.uptimeMillis() + durationMs
+            svc.startPickerPoll()
+            return true
         }
     }
 }
