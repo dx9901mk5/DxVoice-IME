@@ -18,6 +18,11 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- Android 11+ package visibility: without this, enabledInputMethodList hides other keyboards
+             (e.g. Gboard) while DxVoice-IME is active, so "switch back" could never find its target. -->
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
     </queries>
 
     <application

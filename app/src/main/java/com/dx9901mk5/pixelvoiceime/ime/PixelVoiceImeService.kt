@@ -1589,8 +1589,17 @@ class PixelVoiceImeService : InputMethodService() {
             if (preferred != null) {
                 val lbl = runCatching { preferred.loadLabel(packageManager).toString() }.getOrDefault("")
                 app.prefs.rememberPreviousIme(preferred.id, lbl)
+                return@runCatching preferred.id
             }
-            preferred?.id
+            // The enabled list can still hide other keyboards (package visibility / OEM filtering).
+            // Fall back to the remembered ID itself instead of giving up on switching back.
+            val rememberedLabel = app.prefs.config.value.previousImeLabel
+            if (remembered.isNotBlank() && !isNonKeyboardHelperIme(remembered, remembered.substringBefore('/'), rememberedLabel)) {
+                Log.w("DxVoiceDiag", "resolveTargetPreviousImeId: remembered IME not in enabled list (size=${enabled.size}), using it directly")
+                return@runCatching remembered
+            }
+            Log.w("DxVoiceDiag", "resolveTargetPreviousImeId: no target (enabled=${enabled.size}, remembered=${remembered.isNotBlank()})")
+            null
         }.getOrNull()
     }
 
