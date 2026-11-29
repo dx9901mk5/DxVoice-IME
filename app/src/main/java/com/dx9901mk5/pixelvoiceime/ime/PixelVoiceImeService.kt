@@ -329,9 +329,11 @@ class PixelVoiceImeService : InputMethodService() {
             app.voiceprintManager.isModelReady() &&
             canTranscribeCapturedPcm
         // Prioritize Android's streaming SpeechRecognizer (same live word-by-word engine as Gboard)
-        // whenever available and voiceprint lock is off; when voiceprint lock is on, capture raw PCM
-        // so 3D-Speaker can verify the user's voiceprint before transcribing.
-        val preferStreamingAsr = speechEngine.isAvailable() && !voiceprintLockActive
+        // whenever available and voiceprint lock is off; if the device only has a broken CN OEM
+        // wakeup service (e.g. vivo Copilot) and no Google recognizer, prefer local Sherpa-ONNX.
+        val preferStreamingAsr = speechEngine.isAvailable() &&
+            !voiceprintLockActive &&
+            !(sherpaReady && speechEngine.isSystemRecognizerNonGoogleOemOnly())
         val useSherpaLocalMode = !useCustomOpenAiMode && !useGeminiAudioMode && sherpaReady && !preferStreamingAsr
         val shouldUseAudioCapture = useCustomOpenAiMode || useGeminiAudioMode || useSherpaLocalMode || voiceprintLockActive
 
@@ -546,13 +548,17 @@ class PixelVoiceImeService : InputMethodService() {
                     }
 
                     override fun onError(code: Int, message: String) {
-                        Log.w("DxVoiceDiag", "AndroidSpeechEngine onError code=$code (lang=${activeLang.bcp47}, sherpaReady=$sherpaReady)")
+                        val boundSvc = speechEngine.lastBoundServiceComponent
+                        Log.w("DxVoiceDiag", "AndroidSpeechEngine onError code=$code (svc=$boundSvc, lang=${activeLang.bcp47}, sherpaReady=$sherpaReady)")
+                        val isOemSvc = speechEngine.isUsingNonGoogleOemService()
                         val shouldFallbackToSherpa =
                             code == android.speech.SpeechRecognizer.ERROR_NETWORK ||
                                 code == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT ||
                                 code == android.speech.SpeechRecognizer.ERROR_SERVER ||
                                 code == android.speech.SpeechRecognizer.ERROR_CLIENT ||
                                 code == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY ||
+                                (isOemSvc && (code == android.speech.SpeechRecognizer.ERROR_NO_MATCH ||
+                                    code == android.speech.SpeechRecognizer.ERROR_AUDIO)) ||
                                 code == 11 ||
                                 code == 12 ||
                                 code == 13

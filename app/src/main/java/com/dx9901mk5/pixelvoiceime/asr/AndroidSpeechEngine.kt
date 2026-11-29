@@ -1,14 +1,18 @@
 package com.dx9901mk5.pixelvoiceime.asr
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.RecognitionListener
+import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import com.dx9901mk5.pixelvoiceime.data.NoiseFilterMode
 
 /**
@@ -44,11 +48,56 @@ class AndroidSpeechEngine(
     private var rmsCallbackReceived: Boolean = false
     private var attemptStartedAtMs: Long = 0L
     private var transientRetryCount: Int = 0
+    @Volatile
+    var lastBoundServiceComponent: String = "default"
+        private set
 
     fun isAvailable(): Boolean {
         if (SpeechRecognizer.isRecognitionAvailable(context)) return true
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+    }
+
+    /**
+     * Returns true when the system default voice_recognition_service is a known CN OEM wakeup/assistant
+     * service (e.g. vivo Copilot / XiaoAi / Breeno) AND no Google RecognitionService is installed.
+     * In that case the IME should prefer local Sherpa-ONNX instead of fighting a broken OEM recognizer.
+     */
+    fun isSystemRecognizerNonGoogleOemOnly(): Boolean {
+        val defaultService = getSystemDefaultRecognitionService()
+        if (!isKnownProblematicOemService(defaultService)) return false
+        return findGoogleRecognitionComponent() == null
+    }
+
+    fun isUsingNonGoogleOemService(): Boolean {
+        return isKnownProblematicOemService(lastBoundServiceComponent)
+    }
+
+    private fun getSystemDefaultRecognitionService(): String {
+        return runCatching {
+            Settings.Secure.getString(context.contentResolver, "voice_recognition_service").orEmpty()
+        }.getOrDefault("")
+    }
+
+    private fun isKnownProblematicOemService(componentOrPkg: String): Boolean {
+        if (componentOrPkg.isBlank()) return false
+        return PROBLEMATIC_OEM_PREFIXES.any { componentOrPkg.contains(it, ignoreCase = true) }
+    }
+
+    private fun findGoogleRecognitionComponent(): ComponentName? {
+        return runCatching {
+            val intent = Intent(RecognitionService.SERVICE_INTERFACE)
+            val services = context.packageManager.queryIntentServices(intent, 0)
+            for (preferredPkg in PREFERRED_GOOGLE_RECOGNIZER_PACKAGES) {
+                val match = services.firstOrNull {
+                    it.serviceInfo?.packageName.equals(preferredPkg, ignoreCase = true)
+                }
+                if (match?.serviceInfo != null) {
+                    return@runCatching ComponentName(match.serviceInfo.packageName, match.serviceInfo.name)
+                }
+            }
+            null
+        }.getOrNull()
     }
 
     fun start(
@@ -136,9 +185,30 @@ class AndroidSpeechEngine(
             SpeechRecognizer.isOnDeviceRecognitionAvailable(context) &&
             (preferOffline || !SpeechRecognizer.isRecognitionAvailable(context))
 
-        val sr = if (useOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+        val defaultService = getSystemDefaultRecognitionService()
+        val bypassOemGoogleComponent = if (isKnownProblematicOemService(defaultService)) {
+            findGoogleRecognitionComponent()
         } else {
+            null
+        }
+
+        val sr = if (useOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            lastBoundServiceComponent = "on_device"
+            SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+        } else if (bypassOemGoogleComponent != null) {
+            lastBoundServiceComponent = bypassOemGoogleComponent.flattenToShortString()
+            Log.i(
+                "DxVoiceDiag",
+                "Bypassing OEM recognizer ($defaultService) -> binding Google recognizer ($lastBoundServiceComponent)"
+            )
+            runCatching {
+                SpeechRecognizer.createSpeechRecognizer(context, bypassOemGoogleComponent)
+            }.getOrElse {
+                lastBoundServiceComponent = defaultService.ifBlank { "default" }
+                SpeechRecognizer.createSpeechRecognizer(context)
+            }
+        } else {
+            lastBoundServiceComponent = defaultService.ifBlank { "default" }
             SpeechRecognizer.createSpeechRecognizer(context)
         }
         recognizer = sr
@@ -444,5 +514,23 @@ class AndroidSpeechEngine(
         accumulatedSegments.clear()
         currentCallbacks = null
         destroyRecognizer()
+    }
+
+    companion object {
+        private val PREFERRED_GOOGLE_RECOGNIZER_PACKAGES = listOf(
+            "com.google.android.tts",
+            "com.google.android.as",
+            "com.google.android.googlequicksearchbox"
+        )
+        private val PROBLEMATIC_OEM_PREFIXES = listOf(
+            "com.vivo.ai.copilot",
+            "com.bbk.voice",
+            "com.heytap.speechassist",
+            "com.coloros.speechassist",
+            "com.miui.voiceassist",
+            "com.huawei.vassistant",
+            "com.hihonor.magicvoice",
+            "com.arlosoft.macrodroid"
+        )
     }
 }
