@@ -106,6 +106,7 @@ class OpenAiCompatibleClient(
                 reqBuilder.addHeader("Authorization", "Bearer ${apiKey.trim()}")
             }
 
+            var retryAfterUse = false
             try {
                 httpClient.newCall(reqBuilder.build()).execute().use { resp ->
                     val contentType = resp.header("Content-Type").orEmpty().lowercase()
@@ -116,8 +117,8 @@ class OpenAiCompatibleClient(
                         val isRetryable = resp.code == 429 || resp.code in 500..599
                         if (isRetryable && attempt < maxAttempts) {
                             lastError = err
-                            delay(350L)
-                            continue
+                            retryAfterUse = true
+                            return@use
                         }
                         return@withContext err
                     }
@@ -134,6 +135,10 @@ class OpenAiCompatibleClient(
                         onStreamDelta?.invoke(text)
                     }
                     return@withContext GeminiResult.Success(text)
+                }
+                if (retryAfterUse) {
+                    delay(350L)
+                    continue
                 }
             } catch (e: IOException) {
                 val err = GeminiResult.Error(e.localizedMessage ?: "OpenAI / Groq 語音端點連線失敗")
