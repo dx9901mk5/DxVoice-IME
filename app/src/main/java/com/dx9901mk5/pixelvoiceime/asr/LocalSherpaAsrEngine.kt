@@ -33,13 +33,22 @@ class LocalSherpaAsrEngine(
     private var punctuation: OfflinePunctuation? = null
     private var loadedPunctPath: String? = null
 
+    private fun resolveOfflinePackId(packId: String): String {
+        return if (packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN) {
+            VoiceLanguageCatalog.PACK_SENSEVOICE_CJK
+        } else {
+            packId
+        }
+    }
+
     fun isReadyForLanguage(bcp47: String): Boolean {
         val item = VoiceLanguageCatalog.findByTag(bcp47)
-        return when (item.packId) {
+        val effectivePackId = resolveOfflinePackId(item.packId)
+        return when (effectivePackId) {
             VoiceLanguageCatalog.PACK_SENSEVOICE_CJK ->
-                modelManager.findSenseVoiceFiles(item.packId) != null
+                modelManager.findSenseVoiceFiles(effectivePackId) != null
             else ->
-                modelManager.findWhisperFiles(item.packId) != null
+                modelManager.findWhisperFiles(effectivePackId) != null
         }
     }
 
@@ -150,8 +159,9 @@ class LocalSherpaAsrEngine(
 
     private suspend fun ensureRecognizer(bcp47: String): OfflineRecognizer? = recognizerMutex.withLock {
         val item = VoiceLanguageCatalog.findByTag(bcp47)
+        val effectivePackId = resolveOfflinePackId(item.packId)
         val langHint = mapLanguageHint(bcp47)
-        if (recognizer != null && loadedPackId == item.packId && loadedLanguageHint == langHint) {
+        if (recognizer != null && loadedPackId == effectivePackId && loadedLanguageHint == langHint) {
             return recognizer
         }
 
@@ -160,9 +170,9 @@ class LocalSherpaAsrEngine(
         loadedPackId = null
         loadedLanguageHint = null
 
-        val modelConfig = when (item.packId) {
+        val modelConfig = when (effectivePackId) {
             VoiceLanguageCatalog.PACK_SENSEVOICE_CJK -> {
-                val (modelFile, tokensFile) = modelManager.findSenseVoiceFiles(item.packId) ?: return null
+                val (modelFile, tokensFile) = modelManager.findSenseVoiceFiles(effectivePackId) ?: return null
                 OfflineModelConfig(
                     senseVoice = OfflineSenseVoiceModelConfig(
                         model = modelFile.absolutePath,
@@ -176,7 +186,7 @@ class LocalSherpaAsrEngine(
                 )
             }
             else -> {
-                val (encoder, decoder, tokens) = modelManager.findWhisperFiles(item.packId) ?: return null
+                val (encoder, decoder, tokens) = modelManager.findWhisperFiles(effectivePackId) ?: return null
                 OfflineModelConfig(
                     whisper = OfflineWhisperModelConfig(
                         encoder = encoder.absolutePath,
@@ -199,7 +209,7 @@ class LocalSherpaAsrEngine(
         return try {
             val created = OfflineRecognizer(assetManager = null, config = config)
             recognizer = created
-            loadedPackId = item.packId
+            loadedPackId = effectivePackId
             loadedLanguageHint = langHint
             created
         } catch (_: Throwable) {
@@ -277,8 +287,8 @@ class LocalSherpaAsrEngine(
 
         val sortedRms = frameRmsList.sorted()
         val noiseFloor = sortedRms[(sortedRms.size * 0.2f).toInt().coerceIn(0, sortedRms.lastIndex)]
-        val speechThresholdRms = (noiseFloor * 2.1f).coerceIn(180f, 2000f)
-        val minSegmentPeakRms = maxOf(260f, speechThresholdRms * 1.15f)
+        val speechThresholdRms = (noiseFloor * 1.85f).coerceIn(55f, 1800f)
+        val minSegmentPeakRms = maxOf(85f, speechThresholdRms * 1.1f)
 
         val segments = mutableListOf<ByteArray>()
         var segStart = -1
@@ -329,8 +339,8 @@ class LocalSherpaAsrEngine(
         // trim leading/trailing silence around the active region so SenseVoice doesn't hallucinate on long silence.
         if (segments.isEmpty() && pcmBytes.size > 3200) {
             val peakRms = frameRmsList.maxOrNull() ?: 0f
-            if (peakRms >= 220f) {
-                val trimThresh = maxOf(140f, peakRms * 0.35f)
+            if (peakRms >= 65f) {
+                val trimThresh = maxOf(45f, peakRms * 0.25f)
                 val firstActive = frameRmsList.indexOfFirst { it >= trimThresh }
                 val lastActive = frameRmsList.indexOfLast { it >= trimThresh }
                 if (firstActive >= 0 && lastActive >= firstActive) {

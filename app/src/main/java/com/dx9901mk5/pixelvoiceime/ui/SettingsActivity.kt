@@ -372,7 +372,10 @@ private fun RenderSettingsTab(tabIndex: Int, app: PixelVoiceApp) {
         1 -> OfflineLanguagesScreen(
             modelManager = app.modelManager,
             prefs = app.prefs,
-            onBeforePackChange = { app.localSherpaAsrEngine.release() }
+            onBeforePackChange = {
+                app.localStreamingAsrEngine.release()
+                app.localSherpaAsrEngine.release()
+            }
         )
         2 -> GeminiSettingsScreen(
             apiKeyStore = app.apiKeyStore,

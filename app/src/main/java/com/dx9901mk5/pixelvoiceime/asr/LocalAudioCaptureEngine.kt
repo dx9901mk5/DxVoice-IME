@@ -34,8 +34,16 @@ class LocalAudioCaptureEngine {
         fun onLiveSnapshot(pcmBytes: ByteArray) {}
 
         /**
-         * Emitted when [enableClauseStreaming] is true and a natural mid-sentence breath (~750ms)
-         * occurs after >= 1.5s of speech. [onCaptured] then receives only the remaining tail bytes.
+         * Called on the capture IO thread for every 50ms 16kHz 16-bit PCM frame.
+         * Used by true streaming ASR (e.g. X-ASR 160ms OnlineRecognizer).
+         * Returning true signals that the neural ASR emitted new spoken tokens, keeping VAD active
+         * even for soft indoor whispers below the RMS threshold.
+         */
+        fun onAudioFrame(pcmBytes: ByteArray, length: Int): Boolean = false
+
+        /**
+         * Emitted when [enableClauseStreaming] is true and a natural mid-sentence breath (~1150ms)
+         * occurs after >= 1.2s of speech. [onCaptured] then receives only the remaining tail bytes.
          */
         fun onClauseChunk(pcmBytes: ByteArray) {}
     }
@@ -83,7 +91,7 @@ class LocalAudioCaptureEngine {
             var speechStarted = false
             var consecutiveSpeechFrames = 0
             var lastSpeechTime = startTime
-            var noiseFloorRms = 110f
+            var noiseFloorRms = if (noiseFilterMode == NoiseFilterMode.NORMAL) 42f else 95f
             var calibratedFrames = 0
             var peakRms = 0f
 
@@ -95,15 +103,16 @@ class LocalAudioCaptureEngine {
             var clauseSpeechFrames = 0
             var clauseEmittedCount = 0
 
-            // 100Hz 1st-order high-pass filter state (cuts AC hum, wind rumble, traffic bass)
+            // 100Hz 1st-order high-pass filter state (cuts AC hum, wind rumble, traffic bass in noisy modes)
             var hpPrevIn = 0f
             var hpPrevOut = 0f
             val hpAlpha = 0.962f
+            val applySoftwareHpf = hardwareNoiseReduction && noiseFilterMode != NoiseFilterMode.NORMAL
 
             val (thresholdMultiplier, thresholdFloor, thresholdCap) = when (noiseFilterMode) {
-                NoiseFilterMode.NORMAL -> Triple(1.75f, 130f, 1200f)
-                NoiseFilterMode.NOISY -> Triple(2.1f, 240f, 1600f)
-                NoiseFilterMode.NEAR_FIELD -> Triple(2.5f, 360f, 2000f)
+                NoiseFilterMode.NORMAL -> Triple(1.32f, 48f, 650f)
+                NoiseFilterMode.NOISY -> Triple(1.75f, 135f, 1100f)
+                NoiseFilterMode.NEAR_FIELD -> Triple(2.15f, 215f, 1500f)
             }
 
             var sourceIdx = 0
@@ -164,7 +173,7 @@ class LocalAudioCaptureEngine {
                         val read = recorder.read(frameBuffer, 0, frameBuffer.size)
                         if (read <= 0) continue
 
-                        if (hardwareNoiseReduction) {
+                        if (applySoftwareHpf) {
                             var i = 0
                             while (i + 1 < read) {
                                 val lo = frameBuffer[i].toInt() and 0xFF
@@ -181,6 +190,7 @@ class LocalAudioCaptureEngine {
                         }
 
                         pcmOut.write(frameBuffer, 0, read)
+                        val streamingSpeechDetected = callbacks.onAudioFrame(frameBuffer, read)
                         val rms = computeRms(frameBuffer, read)
                         if (rms > peakRms) peakRms = rms
                         val now = System.currentTimeMillis()
@@ -195,7 +205,7 @@ class LocalAudioCaptureEngine {
                             retryWithFallbackSource = true
                             pcmOut.reset()
                             calibratedFrames = 0
-                            noiseFloorRms = 110f
+                            noiseFloorRms = if (noiseFilterMode == NoiseFilterMode.NORMAL) 42f else 95f
                             peakRms = 0f
                             hpPrevIn = 0f
                             hpPrevOut = 0f
@@ -217,18 +227,18 @@ class LocalAudioCaptureEngine {
                         if (calibratedFrames < 4) {
                             if (rms > 1f) {
                                 noiseFloorRms = if (calibratedFrames == 0) {
-                                    rms.coerceAtMost(320f)
+                                    rms.coerceAtMost(260f)
                                 } else {
-                                    minOf(noiseFloorRms, rms).coerceIn(45f, 320f)
+                                    minOf(noiseFloorRms, rms).coerceIn(22f, 260f)
                                 }
                                 calibratedFrames++
                             }
                         } else if (!speechStarted && rms < noiseFloorRms * 1.5f) {
-                            noiseFloorRms = (noiseFloorRms * 0.90f + rms * 0.10f).coerceIn(45f, 480f)
+                            noiseFloorRms = (noiseFloorRms * 0.90f + rms * 0.10f).coerceIn(22f, 420f)
                         } else if (rms < noiseFloorRms) {
-                            noiseFloorRms = (noiseFloorRms * 0.88f + rms * 0.12f).coerceIn(45f, 420f)
+                            noiseFloorRms = (noiseFloorRms * 0.88f + rms * 0.12f).coerceIn(22f, 380f)
                         } else if (speechStarted && rms < currentDynamicThreshold * 0.92f) {
-                            noiseFloorRms = (noiseFloorRms * 0.96f + rms * 0.04f).coerceIn(45f, 420f)
+                            noiseFloorRms = (noiseFloorRms * 0.96f + rms * 0.04f).coerceIn(22f, 380f)
                         }
 
                         val dynamicThreshold = (noiseFloorRms * thresholdMultiplier)
@@ -248,6 +258,13 @@ class LocalAudioCaptureEngine {
                             }
                         } else {
                             consecutiveSpeechFrames = 0
+                        }
+
+                        if (streamingSpeechDetected) {
+                            speechStarted = true
+                            lastSpeechTime = now
+                            clauseHasSpeech = true
+                            clauseSpeechFrames++
                         }
 
                         withContext(Dispatchers.Main) {
@@ -358,7 +375,7 @@ class LocalAudioCaptureEngine {
                 allBytes
             }
 
-            val hasSoftManualSpeech = manualFinishRequested && peakRms >= 80f && allBytes.size > 3200
+            val hasSoftManualSpeech = manualFinishRequested && peakRms >= 35f && allBytes.size > 3200
             if (clauseEmittedCount > 0 || ((speechStarted || hasSoftManualSpeech) && finalBytes.size > 3200)) {
                 withContext(Dispatchers.Main) { callbacks.onCaptured(finalBytes) }
             } else {

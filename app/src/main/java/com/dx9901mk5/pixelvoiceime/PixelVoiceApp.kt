@@ -5,6 +5,7 @@ import com.dx9901mk5.pixelvoiceime.ai.GeminiPolisher
 import com.dx9901mk5.pixelvoiceime.ai.LocalLlmPolisher
 import com.dx9901mk5.pixelvoiceime.ai.OpenAiCompatibleClient
 import com.dx9901mk5.pixelvoiceime.asr.LocalSherpaAsrEngine
+import com.dx9901mk5.pixelvoiceime.asr.LocalStreamingAsrEngine
 import com.dx9901mk5.pixelvoiceime.asr.VoiceprintManager
 import com.dx9901mk5.pixelvoiceime.billing.ProEntitlementManager
 import com.dx9901mk5.pixelvoiceime.data.ApiKeyStore
@@ -26,6 +27,8 @@ class PixelVoiceApp : Application() {
         private set
     lateinit var localSherpaAsrEngine: LocalSherpaAsrEngine
         private set
+    lateinit var localStreamingAsrEngine: LocalStreamingAsrEngine
+        private set
     lateinit var localLlmPolisher: LocalLlmPolisher
         private set
     lateinit var geminiPolisher: GeminiPolisher
@@ -46,6 +49,7 @@ class PixelVoiceApp : Application() {
         prefs = VoiceImePrefs(this)
         modelManager = OfflineModelManager(this)
         localSherpaAsrEngine = LocalSherpaAsrEngine(modelManager)
+        localStreamingAsrEngine = LocalStreamingAsrEngine(modelManager)
         localLlmPolisher = LocalLlmPolisher(this, modelManager)
         geminiPolisher = GeminiPolisher(apiKeyStore)
         openAiClient = OpenAiCompatibleClient()

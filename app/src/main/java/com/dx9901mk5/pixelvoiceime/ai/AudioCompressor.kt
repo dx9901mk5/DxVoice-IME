@@ -38,9 +38,9 @@ object AudioCompressor {
             computeRms(pcmBytes, idx * FRAME_BYTES, FRAME_BYTES)
         }
         val peak = rms.maxOrNull() ?: 0f
-        if (peak < 60f) return pcmBytes
+        if (peak < 25f) return pcmBytes
 
-        val threshold = maxOf(115f, peak * 0.12f)
+        val threshold = maxOf(42f, peak * 0.10f)
         val first = rms.indexOfFirst { it >= threshold }
         val last = rms.indexOfLast { it >= threshold }
         if (first < 0 || last < first) return pcmBytes

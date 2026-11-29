@@ -18,6 +18,13 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
+data class StreamingTransducerFiles(
+    val encoder: File,
+    val decoder: File,
+    val joiner: File,
+    val tokens: File
+)
+
 sealed interface PackDownloadState {
     data object NotInstalled : PackDownloadState
     data class Downloading(val progress: Float, val statusLabel: String) : PackDownloadState
@@ -77,7 +84,35 @@ class OfflineModelManager(
 
     fun isLanguageOfflineReady(bcp47: String): Boolean {
         val item = VoiceLanguageCatalog.findByTag(bcp47)
-        return _packStates.value[item.packId] is PackDownloadState.Installed
+        if (_packStates.value[item.packId] is PackDownloadState.Installed) return true
+        // Backward compatibility: existing users who already downloaded SenseVoice stay offline-ready for zh-*
+        if (item.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN &&
+            _packStates.value[VoiceLanguageCatalog.PACK_SENSEVOICE_CJK] is PackDownloadState.Installed
+        ) {
+            return true
+        }
+        return false
+    }
+
+    fun isStreamingXasrReady(): Boolean =
+        _packStates.value[VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN] is PackDownloadState.Installed
+
+    fun findStreamingXasrFiles(): StreamingTransducerFiles? {
+        val dir = getPackDirectory(VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN)
+        if (!File(dir, ".ready").exists()) return null
+        val files = dir.walkTopDown().filter { it.isFile }.toList()
+        val encoder = files.firstOrNull { it.name.equals("encoder.int8.onnx", ignoreCase = true) }
+            ?: files.firstOrNull { it.name.contains("encoder", ignoreCase = true) && it.name.endsWith(".onnx", ignoreCase = true) }
+            ?: return null
+        val decoder = files.firstOrNull { it.name.equals("decoder.onnx", ignoreCase = true) }
+            ?: files.firstOrNull { it.name.contains("decoder", ignoreCase = true) && it.name.endsWith(".onnx", ignoreCase = true) }
+            ?: return null
+        val joiner = files.firstOrNull { it.name.equals("joiner.int8.onnx", ignoreCase = true) }
+            ?: files.firstOrNull { it.name.contains("joiner", ignoreCase = true) && it.name.endsWith(".onnx", ignoreCase = true) }
+            ?: return null
+        val tokens = files.firstOrNull { it.name.equals("tokens.txt", ignoreCase = true) }
+            ?: return null
+        return StreamingTransducerFiles(encoder, decoder, joiner, tokens)
     }
 
     fun getPackDirectory(packId: String): File = File(modelsRoot, packId)

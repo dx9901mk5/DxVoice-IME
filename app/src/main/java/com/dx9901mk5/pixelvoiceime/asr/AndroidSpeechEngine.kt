@@ -118,12 +118,14 @@ class AndroidSpeechEngine(
         manualFinishRequested = false
         sessionActive = true
         currentCallbacks = callbacks
+        val canTryOnDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
         startInternal(
             languageTag = languageTag,
             preferOffline = preferOffline,
             silenceTimeoutMs = silenceTimeoutMs,
             forceStandardRecognizer = false,
-            allowOnlineFallback = preferOffline || !SpeechRecognizer.isRecognitionAvailable(context),
+            allowOnlineFallback = preferOffline || canTryOnDevice || !SpeechRecognizer.isRecognitionAvailable(context),
             callbacks = callbacks
         )
     }
@@ -180,17 +182,20 @@ class AndroidSpeechEngine(
         attemptStartedAtMs = System.currentTimeMillis()
         active = true
 
-        val useOnDevice = !forceStandardRecognizer &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            SpeechRecognizer.isOnDeviceRecognitionAvailable(context) &&
-            (preferOffline || !SpeechRecognizer.isRecognitionAvailable(context))
-
         val defaultService = getSystemDefaultRecognitionService()
-        val bypassOemGoogleComponent = if (isKnownProblematicOemService(defaultService)) {
+        val isProblematicOem = isKnownProblematicOemService(defaultService)
+        val bypassOemGoogleComponent = if (isProblematicOem) {
             findGoogleRecognitionComponent()
         } else {
             null
         }
+        // Prefer Android 12+ OnDeviceSpeechRecognizer (same low-latency local streaming engine used by Gboard)
+        // whenever available on non-broken OEM setups; falls back automatically to standard recognizer if
+        // the device lacks an on-device model for the requested language.
+        val useOnDevice = !forceStandardRecognizer &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            SpeechRecognizer.isOnDeviceRecognitionAvailable(context) &&
+            (!isProblematicOem || bypassOemGoogleComponent == null)
 
         val sr = if (useOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             lastBoundServiceComponent = "on_device"
@@ -250,7 +255,7 @@ class AndroidSpeechEngine(
                 if (!active || !sessionActive) return
                 active = false
                 if (allowOnlineFallback &&
-                    (error == 12 || error == 13 ||
+                    (error == 11 || error == 12 || error == 13 ||
                         error == SpeechRecognizer.ERROR_CLIENT ||
                         error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) &&
                     SpeechRecognizer.isRecognitionAvailable(context)
@@ -443,6 +448,12 @@ class AndroidSpeechEngine(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, preferOffline)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                putExtra(
+                    RecognizerIntent.EXTRA_ENABLE_FORMATTING,
+                    RecognizerIntent.FORMATTING_OPTIMIZE_LATENCY
+                )
+            }
             val srSilenceMs = silenceTimeoutMs.coerceIn(1000L, 1800L)
             putExtra(
                 RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS,

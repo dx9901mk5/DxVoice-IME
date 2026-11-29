@@ -25,6 +25,7 @@ data class VoiceLanguageItem(
 
 object VoiceLanguageCatalog {
 
+    const val PACK_STREAMING_XASR_ZH_EN = "streaming-xasr-160ms-zh-en-punct"
     const val PACK_SENSEVOICE_CJK = "sensevoice-zh-en-ja-ko-yue"
     const val PACK_ZIPFORMER_EN = "zipformer-en"
     const val PACK_WHISPER_MULTI = "whisper-tiny-multilingual"
@@ -35,6 +36,13 @@ object VoiceLanguageCatalog {
     const val LEGACY_PACK_GEMMA3_1B = "gemma3-1b-it-int4"
 
     val modelPacks: Map<String, OfflineModelPack> = linkedMapOf(
+        PACK_STREAMING_XASR_ZH_EN to OfflineModelPack(
+            packId = PACK_STREAMING_XASR_ZH_EN,
+            title = "X-ASR 160ms 極速邊講邊出字真串流包 (中/英・含標點)",
+            description = "Gboard 同級 0.16 秒逐字即時串流辨識，支援中英夾雜與原生標點，說完可再交由 AI 模型精修",
+            approxSizeMb = 128,
+            downloadUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05.tar.bz2"
+        ),
         PACK_SENSEVOICE_CJK to OfflineModelPack(
             packId = PACK_SENSEVOICE_CJK,
             title = "SenseVoice 多語離線包 (中/粵/英/日/韓)",
@@ -93,10 +101,10 @@ object VoiceLanguageCatalog {
      */
     val languages: List<VoiceLanguageItem> = listOf(
         // 中文與東亞
-        VoiceLanguageItem("zh-TW", "繁體中文 (台灣)", "國語 (台灣)", "中文與東亞", PACK_SENSEVOICE_CJK),
+        VoiceLanguageItem("zh-TW", "繁體中文 (台灣)", "國語 (台灣) • 160ms 真串流", "中文與東亞", PACK_STREAMING_XASR_ZH_EN),
         VoiceLanguageItem("yue-Hant-HK", "粵語 (香港)", "廣東話 (香港)", "中文與東亞", PACK_SENSEVOICE_CJK),
-        VoiceLanguageItem("zh-HK", "繁體中文 (香港)", "中文 (香港)", "中文與東亞", PACK_SENSEVOICE_CJK),
-        VoiceLanguageItem("zh-CN", "簡體中文 (中國)", "普通话 (中国大陆)", "中文與東亞", PACK_SENSEVOICE_CJK),
+        VoiceLanguageItem("zh-HK", "繁體中文 (香港)", "中文 (香港) • 160ms 真串流", "中文與東亞", PACK_STREAMING_XASR_ZH_EN),
+        VoiceLanguageItem("zh-CN", "簡體中文 (中國)", "普通话 (中国大陆) • 160ms 真串流", "中文與東亞", PACK_STREAMING_XASR_ZH_EN),
         VoiceLanguageItem("ja-JP", "日文 (日本)", "日本語", "中文與東亞", PACK_SENSEVOICE_CJK),
         VoiceLanguageItem("ko-KR", "韓文 (韓國)", "한국어", "中文與東亞", PACK_SENSEVOICE_CJK),
 
