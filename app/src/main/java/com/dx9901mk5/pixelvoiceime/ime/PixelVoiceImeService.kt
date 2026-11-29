@@ -1351,7 +1351,16 @@ class PixelVoiceImeService : InputMethodService() {
         } else {
             finalText
         }
-        val outputText = app.customDictionaryStore.applyReplacements(convertedText)
+        val replacedText = app.customDictionaryStore.applyReplacements(convertedText)
+        // Every polish path (Gemini / Qwen / custom LLM / local rules) must end with 。？！ when auto punctuation is on
+        val outputText = if (config.autoPunctuation) {
+            app.geminiPolisher.ensureEndingPunctuation(
+                replacedText,
+                config.targetTranslationLang.ifBlank { config.activeLanguageTag }
+            )
+        } else {
+            replacedText
+        }
 
         lastCommittedPrefix = currentInputConnection?.getTextBeforeCursor(24, 0)?.toString().orEmpty()
         currentInputConnection?.commitText(outputText, 1)

@@ -233,6 +233,36 @@ class GeminiPolisher(
         }
     }
 
+    /**
+     * Final safety net applied right before committing: Gemini / local Qwen / custom LLM outputs may omit
+     * the sentence-ending mark or end on a dangling comma. Replaces trailing clause punctuation and appends
+     * 。/？/！ (or . ? !) based on the same tone rules as [localFallbackPunctuate].
+     */
+    fun ensureEndingPunctuation(text: String, languageTag: String): String {
+        val trimmed = text.trimEnd()
+        if (trimmed.isBlank()) return text
+        val body = trimmed.trimEnd { it in TRAILING_CLAUSE_PUNCT || it.isWhitespace() }
+        if (body.isBlank()) return trimmed
+        val last = body.last()
+        if (last in SENTENCE_END_PUNCT) return body
+        if (last in CLOSING_MARKS) {
+            val inner = body.trimEnd { it in CLOSING_MARKS }
+            if (inner.isEmpty() || inner.last() in SENTENCE_END_PUNCT) return body
+        }
+        // Do not glue a period onto a trailing emoji or symbol
+        if (Character.isSurrogate(last) || Character.getType(last) == Character.OTHER_SYMBOL.toInt()) {
+            return body
+        }
+        val isCjk = languageTag.startsWith("zh", ignoreCase = true) ||
+            languageTag.startsWith("ja", ignoreCase = true) ||
+            languageTag.startsWith("yue", ignoreCase = true)
+        return if (isCjk) {
+            body + detectCjkEndingPunctuation(body)
+        } else {
+            body + detectEnglishEndingPunctuation(body)
+        }
+    }
+
     private fun detectCjkEndingPunctuation(text: String): String {
         val t = text.trim()
         // Support both Traditional and Simplified Chinese since CT-Transformer runs before S2T conversion
@@ -427,5 +457,8 @@ class GeminiPolisher(
 
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+        private val SENTENCE_END_PUNCT = setOf('。', '？', '！', '.', '?', '!', '…', '～', '~')
+        private val TRAILING_CLAUSE_PUNCT = setOf('，', '、', '；', '：', ',', ';', ':')
+        private val CLOSING_MARKS = setOf('」', '』', '）', ')', '”', '’', '"', '\'', '】', '》', '］', ']')
     }
 }
