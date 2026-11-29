@@ -1470,11 +1470,13 @@ class PixelVoiceImeService : InputMethodService() {
         }
     }
 
-    private fun isNonKeyboardHelperIme(id: String, pkg: String): Boolean {
-        return pkg == packageName ||
-            pkg == "com.google.android.gms" ||
-            id.contains("AutofillInputMethodService", ignoreCase = true) ||
-            id.contains("VoiceInputMethodService", ignoreCase = true)
+    private fun isNonKeyboardHelperIme(id: String, pkg: String, label: String = ""): Boolean {
+        return PixelVoiceAccessibilityService.isNonKeyboardHelperIme(
+            ownPackageName = packageName,
+            id = id,
+            pkg = pkg,
+            label = label
+        )
     }
 
     private fun resolveTargetPreviousImeId(): String? {
@@ -1482,32 +1484,48 @@ class PixelVoiceImeService : InputMethodService() {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             val enabled = imm.enabledInputMethodList
             val remembered = app.prefs.config.value.previousImeId
-            if (remembered.isNotBlank() &&
-                !remembered.contains(packageName) &&
-                enabled.any { it.id == remembered }
-            ) {
-                return@runCatching remembered
+            val rememberedInfo = enabled.firstOrNull { it.id == remembered }
+            if (rememberedInfo != null) {
+                val rememberedLabel = runCatching {
+                    rememberedInfo.loadLabel(packageManager).toString()
+                }.getOrDefault("")
+                if (!isNonKeyboardHelperIme(rememberedInfo.id, rememberedInfo.packageName, rememberedLabel)) {
+                    return@runCatching rememberedInfo.id
+                }
             }
-            val candidates = enabled.filterNot { isNonKeyboardHelperIme(it.id, it.packageName) }
+            val candidates = enabled.filterNot { info ->
+                val lbl = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault("")
+                isNonKeyboardHelperIme(info.id, info.packageName, lbl)
+            }
             val preferred = candidates.firstOrNull {
                 it.packageName == "com.google.android.inputmethod.latin"
             } ?: candidates.firstOrNull()
-                ?: enabled.firstOrNull { it.packageName != packageName }
+            if (preferred != null) {
+                val lbl = runCatching { preferred.loadLabel(packageManager).toString() }.getOrDefault("")
+                app.prefs.rememberPreviousIme(preferred.id, lbl)
+            }
             preferred?.id
         }.getOrNull()
     }
 
     private fun detectAndRememberOtherIme() {
         try {
+            val curId = app.prefs.config.value.previousImeId
+            val curLabel = app.prefs.config.value.previousImeLabel
+            val needsRepair = curId.isBlank() || isNonKeyboardHelperIme(curId, curId.substringBefore('/'), curLabel)
+            if (!needsRepair) return
+
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             val enabled = imm.enabledInputMethodList
-            val candidates = enabled.filterNot { isNonKeyboardHelperIme(it.id, it.packageName) }
+            val candidates = enabled.filterNot { info ->
+                val lbl = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault("")
+                isNonKeyboardHelperIme(info.id, info.packageName, lbl)
+            }
             val other = candidates.firstOrNull {
                 it.packageName == "com.google.android.inputmethod.latin"
             } ?: candidates.firstOrNull()
-                ?: enabled.firstOrNull { it.packageName != packageName }
-            if (other != null && app.prefs.config.value.previousImeId.isBlank()) {
-                val label = other.loadLabel(packageManager).toString()
+            if (other != null) {
+                val label = runCatching { other.loadLabel(packageManager).toString() }.getOrDefault("")
                 app.prefs.rememberPreviousIme(other.id, label)
             }
         } catch (_: Exception) {

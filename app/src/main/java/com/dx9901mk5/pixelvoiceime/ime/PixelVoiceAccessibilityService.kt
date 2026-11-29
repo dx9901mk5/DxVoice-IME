@@ -85,8 +85,13 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
     private fun updateKeyboardVisibility() {
         val visible = computeExternalKeyboardVisible()
-        if (visible && !FloatingMicService.isRunning()) {
-            FloatingMicService.ensureStarted(this)
+        if (visible) {
+            if (!FloatingMicService.isRunning()) {
+                FloatingMicService.ensureStarted(this)
+            }
+            // Continuously remember whichever real external keyboard (e.g. Gboard / 超注音) is active;
+            // ignores Autofill / Voice helper proxies automatically.
+            rememberCurrentExternalIme(this)
         }
         FloatingMicService.notifyExternalKeyboardVisible(this, visible)
     }
@@ -268,18 +273,64 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
             return ComponentName(context, PixelVoiceImeService::class.java).flattenToShortString()
         }
 
+        fun isNonKeyboardHelperIme(
+            ownPackageName: String,
+            id: String,
+            pkg: String = id.substringBefore('/'),
+            label: String = ""
+        ): Boolean {
+            if (id.isBlank()) return true
+            val resolvedPkg = pkg.ifBlank { id.substringBefore('/') }
+            if (resolvedPkg == ownPackageName || id.contains(ownPackageName)) return true
+            if (resolvedPkg == "com.google.android.gms" ||
+                resolvedPkg == "com.google.android.tts" ||
+                resolvedPkg == "com.google.android.googlequicksearchbox" ||
+                resolvedPkg == "com.google.android.as"
+            ) {
+                return true
+            }
+            if (id.contains("autofill", ignoreCase = true) ||
+                id.contains("VoiceInputMethod", ignoreCase = true) ||
+                id.contains("VoiceIme", ignoreCase = true) ||
+                id.contains("SpeechInputMethod", ignoreCase = true) ||
+                id.contains("Password", ignoreCase = true) ||
+                id.contains("Passkey", ignoreCase = true) ||
+                id.contains("Braille", ignoreCase = true) ||
+                id.contains("SwitchAccess", ignoreCase = true)
+            ) {
+                return true
+            }
+            if (label.isNotBlank() && (
+                label.contains("Autofill", ignoreCase = true) ||
+                    label.contains("自動填入") ||
+                    label.contains("自动填充") ||
+                    label.contains("Google 語音輸入") ||
+                    label.contains("Google Voice Typing", ignoreCase = true)
+                )
+            ) {
+                return true
+            }
+            return false
+        }
+
         fun rememberCurrentExternalIme(context: Context) {
             runCatching {
                 val activeId = Settings.Secure.getString(
                     context.contentResolver,
                     Settings.Secure.DEFAULT_INPUT_METHOD
                 ).orEmpty()
-                if (activeId.isBlank() || activeId.contains(context.packageName)) return@runCatching
+                if (activeId.isBlank()) return@runCatching
                 val imm = context.getSystemService(InputMethodManager::class.java)
                 val info = imm?.enabledInputMethodList?.firstOrNull { it.id == activeId }
+                val pkg = info?.packageName ?: activeId.substringBefore('/')
                 val label = info?.loadLabel(context.packageManager)?.toString().orEmpty()
+                if (isNonKeyboardHelperIme(context.packageName, activeId, pkg, label)) {
+                    return@runCatching
+                }
                 val app = context.applicationContext as? PixelVoiceApp
-                app?.prefs?.rememberPreviousIme(activeId, label)
+                if (app != null && app.prefs.config.value.previousImeId != activeId) {
+                    app.prefs.rememberPreviousIme(activeId, label)
+                }
             }
         }
 

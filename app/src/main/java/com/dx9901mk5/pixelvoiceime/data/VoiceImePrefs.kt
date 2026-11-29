@@ -92,6 +92,7 @@ data class VoiceImeConfig(
 
 class VoiceImePrefs(context: Context) {
 
+    private val ownPackageName: String = context.applicationContext.packageName
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -123,6 +124,24 @@ class VoiceImePrefs(context: Context) {
         } else {
             rawDelay
         }
+        val rawPrevImeId = prefs.getString(KEY_PREV_IME_ID, "") ?: ""
+        val rawPrevImeLabel = prefs.getString(KEY_PREV_IME_LABEL, "") ?: ""
+        val sanitizedPrevIme = if (rawPrevImeId.isNotBlank() &&
+            com.dx9901mk5.pixelvoiceime.ime.PixelVoiceAccessibilityService.isNonKeyboardHelperIme(
+                ownPackageName = ownPackageName,
+                id = rawPrevImeId,
+                label = rawPrevImeLabel
+            )
+        ) {
+            // Self-heal legacy persisted Autofill / Voice helper IME IDs from <= v3.4.27
+            prefs.edit()
+                .putString(KEY_PREV_IME_ID, "")
+                .putString(KEY_PREV_IME_LABEL, "")
+                .apply()
+            "" to ""
+        } else {
+            rawPrevImeId to rawPrevImeLabel
+        }
         return VoiceImeConfig(
             autoListenOnStart = prefs.getBoolean(KEY_AUTO_LISTEN, true),
             autoReturnToPreviousIme = prefs.getBoolean(KEY_AUTO_RETURN, true),
@@ -151,8 +170,8 @@ class VoiceImePrefs(context: Context) {
             customLlmApiKey = prefs.getString(KEY_CUSTOM_LLM_KEY, "") ?: "",
             githubRepoUrl = VoiceImeConfig.normalizeRepoUrl(prefs.getString(KEY_GITHUB_REPO, VoiceImeConfig.DEFAULT_GITHUB_REPO)),
             autoUpdateEnabled = prefs.getBoolean(KEY_AUTO_UPDATE, true),
-            previousImeId = prefs.getString(KEY_PREV_IME_ID, "") ?: "",
-            previousImeLabel = prefs.getString(KEY_PREV_IME_LABEL, "") ?: "",
+            previousImeId = sanitizedPrevIme.first,
+            previousImeLabel = sanitizedPrevIme.second,
             appThemeMode = themeMode,
             floatingBallEnabled = prefs.getBoolean(KEY_FLOATING_BALL_ENABLED, false),
             floatingBallAlpha = prefs.getFloat(KEY_FLOATING_BALL_ALPHA, 0.85f).coerceIn(0.25f, 1.0f),
@@ -225,6 +244,14 @@ class VoiceImePrefs(context: Context) {
 
     fun rememberPreviousIme(id: String, label: String) {
         if (id.isBlank()) return
+        if (com.dx9901mk5.pixelvoiceime.ime.PixelVoiceAccessibilityService.isNonKeyboardHelperIme(
+                ownPackageName = ownPackageName,
+                id = id,
+                label = label
+            )
+        ) {
+            return
+        }
         update { it.copy(previousImeId = id, previousImeLabel = label) }
     }
 
