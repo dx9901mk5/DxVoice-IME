@@ -4,7 +4,7 @@
     <string name="ime_name">DxVoice-IME</string>
     <string name="subtype_voice_zh_tw">音声入力 (繁体字中国語 / AI 推敲)</string>
     <string name="subtype_voice_en_us">音声入力 (英語 / AI 推敲)</string>
-    <string name="accessibility_service_description">システムキーボードの表示／非表示を検知してフローティング音声ボタンを自動制御し、タップ時に直接 DxVoice-IME を起動するためにのみ使用します（入力内容の記録や送信は一切行いません）。</string>
+    <string name="accessibility_service_description">キーボード切り替え専用：キーボードの表示／非表示を検知して音声ボタンを制御し、元のキーボードを記憶して戻り、DxVoice-IME に切り替えます。一部の端末ではシステムの入力方法選択画面を代わりにタップします（画面内容の記録や送信はしません）。</string>
 
     <!-- Top Bar & Navigation -->
     <string name="app_subtitle">高速ローカル音声 / 辞書＆ローカルAI入力</string>
@@ -24,7 +24,7 @@
 
     <!-- Accessibility Disclosure -->
     <string name="a11y_disclosure_title">ユーザー補助権限の使用目的</string>
-    <string name="a11y_disclosure_body">DxVoice-IME は以下の2つの利便機能のみに Android ユーザー補助サービス（AccessibilityService）を使用します：\n\n1. ソフトキーボードの表示／非表示を検知し、他のキーボード使用時のみフローティング音声ボタンを表示します。\n2. フローティングボタンをタップした際、直接 DxVoice-IME に切り替えて音声認識を開始します。\n\nプライバシーのお約束：画面上のテキスト、メッセージ、パスワード、個人情報を読み取ったり記録・送信することは一切ありません。</string>
+    <string name="a11y_disclosure_body">DxVoice-IME は Android ユーザー補助サービス（AccessibilityService）をキーボード切り替えに関する機能のみに使用します：\n\n1. ソフトキーボードの表示／非表示を検知し、フローティング音声ボタンを表示または非表示にします。\n2. 使用中のキーボード名を記憶し（端末内のみ）、音声入力後に戻れるようにします。\n3. フローティングボタンをタップすると DxVoice-IME に切り替え、音声入力後は元のキーボードに戻します。\n4. 直接切り替えできない端末では、システムの入力方法選択画面で DxVoice-IME を探してタップします。\n\nこれらの機能にはウィンドウ情報へのアクセスが必要です。4 では選択画面の文字を一時的に読み取ります。\n\nプライバシーのお約束：画面の内容、メッセージ、パスワードを記録・保存・送信することはありません。</string>
     <string name="a11y_disclosure_confirm">同意して設定を開く</string>
     <string name="common_cancel">キャンセル</string>
     <string name="common_close">閉じる</string>

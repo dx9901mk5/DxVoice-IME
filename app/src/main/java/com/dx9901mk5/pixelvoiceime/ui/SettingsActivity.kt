@@ -505,7 +505,8 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
             text = {
                 Text(
                     text = stringResource(R.string.a11y_disclosure_body),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.verticalScroll(rememberScrollState())
                 )
             },
             confirmButton = {

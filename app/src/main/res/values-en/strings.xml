@@ -4,7 +4,7 @@
     <string name="ime_name">DxVoice-IME</string>
     <string name="subtype_voice_zh_tw">Voice Typing (Traditional Chinese / AI Polish)</string>
     <string name="subtype_voice_en_us">Voice Typing (English / AI Polish)</string>
-    <string name="accessibility_service_description">Detects when the system soft keyboard opens or closes to show/hide the floating voice shortcut ball, and switches directly to DxVoice-IME when tapped (never records or uploads any personal text).</string>
+    <string name="accessibility_service_description">For keyboard switching: detects the soft keyboard to show/hide the floating voice ball, remembers and returns to your keyboard, and switches to DxVoice-IME; on some devices it taps the system keyboard picker for you (screen content is never logged or uploaded).</string>
 
     <!-- Top Bar & Navigation -->
     <string name="app_subtitle">Fast On-Device Voice / Local AI &amp; Cloud IME</string>
@@ -24,7 +24,7 @@
 
     <!-- Accessibility Disclosure -->
     <string name="a11y_disclosure_title">Accessibility Service Permission Notice</string>
-    <string name="a11y_disclosure_body">DxVoice-IME uses Android AccessibilityService solely for two convenience features:\n\n1. Detecting when your soft keyboard opens or closes so the floating voice ball only appears while using another keyboard.\n2. Switching directly to DxVoice-IME and starting voice capture when you tap the floating ball.\n\nPrivacy Commitment: This service never reads, logs, stores, or uploads any screen text, messages, passwords, or personal data.</string>
+    <string name="a11y_disclosure_body">DxVoice-IME uses Android AccessibilityService only for keyboard-switching features:\n\n1. Detecting when a soft keyboard opens or closes, to show or hide the floating voice ball.\n2. Remembering the name of the keyboard you are using (kept on this device only), so it can switch back after dictation.\n3. Switching to DxVoice-IME when you tap the floating ball, and back to your keyboard after voice input.\n4. On devices that block direct switching, finding and tapping DxVoice-IME in the system keyboard picker.\n\nThese features require access to window information; item 4 briefly reads the text shown in the system keyboard picker.\n\nPrivacy Commitment: This service never logs, stores, or uploads screen content, messages, or passwords.</string>
     <string name="a11y_disclosure_confirm">I Understand &amp; Continue</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>

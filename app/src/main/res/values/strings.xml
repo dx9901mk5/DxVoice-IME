@@ -4,7 +4,7 @@
     <string name="ime_name">DxVoice-IME</string>
     <string name="subtype_voice_zh_tw">語音輸入 (繁體中文 / AI 自動修潤)</string>
     <string name="subtype_voice_en_us">Voice Typing (English / AI Polish)</string>
-    <string name="accessibility_service_description">用於偵測系統鍵盤顯示/隱藏狀態以自動顯示或隱藏懸浮語音球，並在點擊懸浮球時直接切換啟動 DxVoice-IME（絕不記錄或上傳任何個人輸入內容）。</string>
+    <string name="accessibility_service_description">用於輸入法切換：偵測鍵盤顯示/隱藏以控制懸浮語音球、記住並切回您原本的鍵盤、切換至 DxVoice-IME；部分機型會在系統輸入法選單中代為點選（不記錄或上傳螢幕內容）。</string>
 
     <!-- Top Bar & Navigation -->
     <string name="app_subtitle">本地極速 / 詞庫模型 / 雲端語音輸入法</string>
@@ -24,7 +24,7 @@
 
     <!-- Accessibility Disclosure -->
     <string name="a11y_disclosure_title">無障礙服務權限使用說明</string>
-    <string name="a11y_disclosure_body">DxVoice-IME 使用 Android 無障礙服務（AccessibilityService）僅為提供以下兩項核心便利功能：\n\n1. 偵測系統軟鍵盤開啟或關閉，讓懸浮語音捷徑球僅在使用其他鍵盤時顯示。\n2. 當您點擊懸浮球時，直接將系統輸入法切換為 DxVoice-IME 開始語音收音。\n\n隱私承諾：本服務絕不讀取、紀錄、儲存或上傳任何螢幕文字、聊天內容、密碼或個人資料。</string>
+    <string name="a11y_disclosure_body">DxVoice-IME 使用 Android 無障礙服務（AccessibilityService）僅用於輸入法切換相關功能：\n\n1. 偵測軟鍵盤開啟或關閉，以顯示或隱藏懸浮語音捷徑球。\n2. 記住您目前使用的鍵盤名稱（僅存於本機），以便說完後切回。\n3. 點擊懸浮球時切換到 DxVoice-IME，語音輸入後切回原鍵盤。\n4. 部分機型無法直接切換時，在系統輸入法選單中尋找並點選 DxVoice-IME。\n\n為完成上述功能，本服務需要讀取視窗資訊；第 4 項會短暫讀取系統輸入法選單上的文字。\n\n隱私承諾：本服務不會記錄、儲存或上傳螢幕內容、聊天訊息或密碼。</string>
     <string name="a11y_disclosure_confirm">我了解並前往開啟</string>
     <string name="common_cancel">取消</string>
     <string name="common_close">關閉</string>

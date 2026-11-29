@@ -4,7 +4,7 @@
     <string name="ime_name">DxVoice-IME</string>
     <string name="subtype_voice_zh_tw">语音输入 (中文 / AI 自动润色)</string>
     <string name="subtype_voice_en_us">语音输入 (English / AI 润色)</string>
-    <string name="accessibility_service_description">用于检测系统键盘显示/隐藏状态以自动显示或隐藏悬浮语音球，并在点击悬浮球时直接切换启动 DxVoice-IME（绝不记录或上传任何个人输入内容）。</string>
+    <string name="accessibility_service_description">用于输入法切换：检测键盘显示/隐藏以控制悬浮语音球、记住并切回您原本的键盘、切换至 DxVoice-IME；部分机型会在系统输入法菜单中代为点选（不记录或上传屏幕内容）。</string>
 
     <!-- Top Bar & Navigation -->
     <string name="app_subtitle">本地极速 / 词库模型 / 云端语音输入法</string>
@@ -24,7 +24,7 @@
 
     <!-- Accessibility Disclosure -->
     <string name="a11y_disclosure_title">无障碍服务权限使用说明</string>
-    <string name="a11y_disclosure_body">DxVoice-IME 使用 Android 无障碍服务（AccessibilityService）仅为提供以下两项核心便利功能：\n\n1. 检测系统软键盘开启或关闭，让悬浮语音快捷球仅在使用其他键盘时显示。\n2. 当您点击悬浮球时，直接将系统输入法切换为 DxVoice-IME 开始语音收音。\n\n隐私承诺：本服务绝不读取、记录、存储或上传任何屏幕文字、聊天内容、密码或个人数据。</string>
+    <string name="a11y_disclosure_body">DxVoice-IME 使用 Android 无障碍服务（AccessibilityService）仅用于输入法切换相关功能：\n\n1. 检测软键盘开启或关闭，以显示或隐藏悬浮语音快捷球。\n2. 记住您当前使用的键盘名称（仅存于本机），以便说完后切回。\n3. 点击悬浮球时切换到 DxVoice-IME，语音输入后切回原键盘。\n4. 部分机型无法直接切换时，在系统输入法菜单中查找并点选 DxVoice-IME。\n\n为完成上述功能，本服务需要读取窗口信息；第 4 项会短暂读取系统输入法菜单上的文字。\n\n隐私承诺：本服务不会记录、存储或上传屏幕内容、聊天消息或密码。</string>
     <string name="a11y_disclosure_confirm">我了解并前往开启</string>
     <string name="common_cancel">取消</string>
     <string name="common_close">关闭</string>
