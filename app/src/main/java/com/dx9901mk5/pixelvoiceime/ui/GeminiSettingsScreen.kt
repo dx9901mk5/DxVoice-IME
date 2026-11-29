@@ -73,6 +73,8 @@ fun GeminiSettingsScreen(
     var customModel by remember(selectedModel) { mutableStateOf(selectedModel) }
     var testStatus by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
+    var asrTestStatus by remember { mutableStateOf<String?>(null) }
+    var testingAsr by remember { mutableStateOf(false) }
     var subTab by remember { mutableIntStateOf(0) }
     var upgradeFeature by remember { mutableStateOf<ProFeature?>(null) }
     val hasProAccess = app.entitlementManager.hasProAccess()
@@ -424,17 +426,7 @@ fun GeminiSettingsScreen(
                         ) {
                             OutlinedButton(
                                 onClick = {
-                                    prefs.update {
-                                        it.copy(
-                                            customAsrEndpoint = "http://192.168.1.100:8000/v1",
-                                            customAsrModel = "whisper-1",
-                                            customAsrApiKey = ""
-                                        )
-                                    }
-                                }
-                            ) { Text(stringResource(R.string.preset_mac_lan)) }
-                            OutlinedButton(
-                                onClick = {
+                                    asrTestStatus = null
                                     prefs.update {
                                         it.copy(
                                             customAsrEndpoint = "https://api.groq.com/openai/v1",
@@ -445,6 +437,29 @@ fun GeminiSettingsScreen(
                             ) { Text(stringResource(R.string.preset_groq)) }
                             OutlinedButton(
                                 onClick = {
+                                    asrTestStatus = null
+                                    prefs.update {
+                                        it.copy(
+                                            customAsrEndpoint = "https://api.openai.com/v1",
+                                            customAsrModel = "gpt-4o-mini-transcribe"
+                                        )
+                                    }
+                                }
+                            ) { Text(stringResource(R.string.preset_openai_4o_mini)) }
+                            OutlinedButton(
+                                onClick = {
+                                    asrTestStatus = null
+                                    prefs.update {
+                                        it.copy(
+                                            customAsrEndpoint = "https://api.openai.com/v1",
+                                            customAsrModel = "gpt-4o-transcribe"
+                                        )
+                                    }
+                                }
+                            ) { Text(stringResource(R.string.preset_openai_4o)) }
+                            OutlinedButton(
+                                onClick = {
+                                    asrTestStatus = null
                                     prefs.update {
                                         it.copy(
                                             customAsrEndpoint = "https://api.openai.com/v1",
@@ -453,6 +468,18 @@ fun GeminiSettingsScreen(
                                     }
                                 }
                             ) { Text(stringResource(R.string.preset_openai)) }
+                            OutlinedButton(
+                                onClick = {
+                                    asrTestStatus = null
+                                    prefs.update {
+                                        it.copy(
+                                            customAsrEndpoint = "http://192.168.1.100:8000/v1",
+                                            customAsrModel = "whisper-1",
+                                            customAsrApiKey = ""
+                                        )
+                                    }
+                                }
+                            ) { Text(stringResource(R.string.preset_mac_lan)) }
                         }
                         OutlinedTextField(
                             value = config.customAsrEndpoint,
@@ -479,6 +506,50 @@ fun GeminiSettingsScreen(
                             label = { Text(stringResource(R.string.custom_asr_key)) },
                             shape = RoundedCornerShape(14.dp)
                         )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Button(
+                                enabled = !testingAsr && config.customAsrEndpoint.isNotBlank(),
+                                onClick = {
+                                    testingAsr = true
+                                    asrTestStatus = context.getString(R.string.gemini_key_testing)
+                                    scope.launch {
+                                        asrTestStatus = when (
+                                            val res = app.openAiClient.testAsrConnection(
+                                                endpoint = config.customAsrEndpoint,
+                                                model = config.customAsrModel,
+                                                apiKey = config.customAsrApiKey
+                                            )
+                                        ) {
+                                            is GeminiResult.Success -> res.data
+                                            is GeminiResult.Error -> context.getString(R.string.gemini_key_test_fail, res.message)
+                                        }
+                                        testingAsr = false
+                                    }
+                                }
+                            ) {
+                                Text(stringResource(R.string.custom_asr_test_btn))
+                            }
+                            OutlinedButton(
+                                onClick = { uriHandler.openUri("https://console.groq.com/keys") }
+                            ) {
+                                Text(stringResource(R.string.get_groq_key_btn))
+                            }
+                            OutlinedButton(
+                                onClick = { uriHandler.openUri("https://platform.openai.com/api-keys") }
+                            ) {
+                                Text(stringResource(R.string.get_openai_key_btn))
+                            }
+                        }
+                        if (!asrTestStatus.isNullOrBlank()) {
+                            Text(
+                                text = asrTestStatus!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
 
                         SettingSwitchRow(
                             title = stringResource(R.string.custom_llm_switch_title),
@@ -526,6 +597,12 @@ fun GeminiSettingsScreen(
                         text = stringResource(R.string.polish_rules_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
+                    )
+                    SettingSwitchRow(
+                        title = stringResource(R.string.rule_live_stream_title),
+                        subtitle = stringResource(R.string.rule_live_stream_sub),
+                        checked = config.liveStreamingPreviewEnabled,
+                        onCheckedChange = { v -> prefs.update { it.copy(liveStreamingPreviewEnabled = v) } }
                     )
                     SettingSwitchRow(
                         title = stringResource(R.string.rule_gemini_title),

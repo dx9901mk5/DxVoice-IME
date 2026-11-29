@@ -72,7 +72,8 @@ data class VoiceImeConfig(
     val hardwareNoiseReduction: Boolean = true,
     val voiceprintLockEnabled: Boolean = false,
     val voiceprintThreshold: Float = 0.50f,
-    val imeBottomLiftDp: Int = 16
+    val imeBottomLiftDp: Int = 16,
+    val liveStreamingPreviewEnabled: Boolean = true
 ) {
     companion object {
         const val DEFAULT_GITHUB_REPO = "https://github.com/dx9901mk5/DxVoice-IME"
@@ -166,7 +167,8 @@ class VoiceImePrefs(context: Context) {
             hardwareNoiseReduction = prefs.getBoolean(KEY_HARDWARE_NR, true),
             voiceprintLockEnabled = prefs.getBoolean(KEY_VOICEPRINT_LOCK, false),
             voiceprintThreshold = prefs.getFloat(KEY_VOICEPRINT_THRESHOLD, 0.50f).coerceIn(0.35f, 0.75f),
-            imeBottomLiftDp = prefs.getInt(KEY_IME_BOTTOM_LIFT_DP, 16).coerceIn(0, 80)
+            imeBottomLiftDp = prefs.getInt(KEY_IME_BOTTOM_LIFT_DP, 16).coerceIn(0, 80),
+            liveStreamingPreviewEnabled = prefs.getBoolean(KEY_LIVE_STREAMING_PREVIEW, true)
         )
     }
 
@@ -213,6 +215,7 @@ class VoiceImePrefs(context: Context) {
             .putBoolean(KEY_VOICEPRINT_LOCK, updated.voiceprintLockEnabled)
             .putFloat(KEY_VOICEPRINT_THRESHOLD, updated.voiceprintThreshold)
             .putInt(KEY_IME_BOTTOM_LIFT_DP, updated.imeBottomLiftDp.coerceIn(0, 80))
+            .putBoolean(KEY_LIVE_STREAMING_PREVIEW, updated.liveStreamingPreviewEnabled)
             .apply()
         _config.value = updated
     }
@@ -265,5 +268,6 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_VOICEPRINT_LOCK = "voiceprint_lock_enabled"
         private const val KEY_VOICEPRINT_THRESHOLD = "voiceprint_threshold"
         private const val KEY_IME_BOTTOM_LIFT_DP = "ime_bottom_lift_dp"
+        private const val KEY_LIVE_STREAMING_PREVIEW = "live_streaming_preview_enabled"
     }
 }

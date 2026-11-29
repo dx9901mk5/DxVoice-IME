@@ -75,6 +75,7 @@ object BackupManager {
                     put("floatingBallInnerX", cfg.floatingBallInnerX)
                     put("floatingBallInnerY", cfg.floatingBallInnerY)
                     put("imeBottomLiftDp", cfg.imeBottomLiftDp)
+                    put("liveStreamingPreviewEnabled", cfg.liveStreamingPreviewEnabled)
                     put("backupDeviceName", cfg.backupDeviceName)
                 }
             )
@@ -191,6 +192,7 @@ object BackupManager {
                     floatingBallInnerX = cfgJson.optInt("floatingBallInnerX", cur.floatingBallInnerX),
                     floatingBallInnerY = cfgJson.optInt("floatingBallInnerY", cur.floatingBallInnerY),
                     imeBottomLiftDp = cfgJson.optInt("imeBottomLiftDp", cur.imeBottomLiftDp).coerceIn(0, 80),
+                    liveStreamingPreviewEnabled = cfgJson.optBoolean("liveStreamingPreviewEnabled", cur.liveStreamingPreviewEnabled),
                     backupDeviceName = cfgJson.optString("backupDeviceName", cur.backupDeviceName)
                 )
             }

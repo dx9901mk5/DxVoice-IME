@@ -88,6 +88,7 @@ class DiagnosticConfigProvider : ContentProvider() {
                 put("uiLanguage", cfg.uiLanguage.name)
                 put("appThemeMode", cfg.appThemeMode.name)
                 put("imeBottomLiftDp", cfg.imeBottomLiftDp)
+                put("liveStreamingPreviewEnabled", cfg.liveStreamingPreviewEnabled)
 
                 put("polishMode", cfg.polishMode.name)
                 put("geminiPolishEnabled", cfg.geminiPolishEnabled)

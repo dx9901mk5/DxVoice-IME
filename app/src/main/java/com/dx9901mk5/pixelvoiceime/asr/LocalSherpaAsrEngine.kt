@@ -24,6 +24,7 @@ class LocalSherpaAsrEngine(
     private val modelManager: OfflineModelManager
 ) {
     private val recognizerMutex = Mutex()
+    private val decodeMutex = Mutex()
     private val punctMutex = Mutex()
     private val tagRegex = Regex("""<\|[^|]+\|>""")
     private var loadedPackId: String? = null
@@ -51,12 +52,37 @@ class LocalSherpaAsrEngine(
         pcmBytes: ByteArray,
         bcp47: String
     ): Result<String> = withContext(Dispatchers.IO) {
+        decodeMutex.withLock {
+            decodePcmInternal(pcmBytes, bcp47)
+        }
+    }
+
+    /**
+     * Non-blocking live preview decode for Gboard-like "words appear while speaking" UX.
+     * Skips immediately if another decode is already in flight so stale frames never queue up.
+     */
+    suspend fun transcribeLivePreview(
+        pcmBytes: ByteArray,
+        bcp47: String
+    ): String? = withContext(Dispatchers.IO) {
+        if (!decodeMutex.tryLock()) return@withContext null
+        try {
+            decodePcmInternal(pcmBytes, bcp47).getOrNull()?.takeIf { it.isNotBlank() }
+        } finally {
+            decodeMutex.unlock()
+        }
+    }
+
+    private suspend fun decodePcmInternal(
+        pcmBytes: ByteArray,
+        bcp47: String
+    ): Result<String> {
         val rec = ensureRecognizer(bcp47)
-            ?: return@withContext Result.failure(IllegalStateException("尚未下載本地離線語音模型包"))
+            ?: return Result.failure(IllegalStateException("尚未下載本地離線語音模型包"))
 
         val segments = splitPcmBySilence(pcmBytes)
         if (segments.isEmpty()) {
-            return@withContext Result.success("")
+            return Result.success("")
         }
 
         val decodedParts = mutableListOf<String>()
@@ -108,7 +134,7 @@ class LocalSherpaAsrEngine(
         } else {
             decodedParts.joinToString(", ")
         }
-        Result.success(joined)
+        return Result.success(joined)
     }
 
     suspend fun getPunctuationModel(): OfflinePunctuation? = withContext(Dispatchers.IO) {

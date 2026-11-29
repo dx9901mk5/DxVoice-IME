@@ -17,9 +17,10 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.sqrt
 
 /**
- * Direct 16kHz PCM AudioRecord capture with lightweight RMS Voice Activity Detection (VAD).
- * Automatically detects speech onset, trailing silence, and no-speech timeout,
- * producing clean PCM bytes for Gemini Audio multimodal transcription or offline ONNX models.
+ * Direct 16kHz PCM AudioRecord capture with hardened RMS Voice Activity Detection (VAD),
+ * zero-cost live snapshot emission (for local Sherpa word-by-word preview), and optional
+ * mid-sentence clause chunking (for pure-cloud OpenAI/Groq progressive streaming without
+ * requiring the expensive Realtime WebSocket API).
  */
 class LocalAudioCaptureEngine {
 
@@ -28,6 +29,15 @@ class LocalAudioCaptureEngine {
         fun onCaptured(pcmBytes: ByteArray)
         fun onNoSpeechTimeout()
         fun onError(message: String)
+
+        /** Emitted periodically (~800ms) while speaking so local Sherpa can show live Gboard-like preview. */
+        fun onLiveSnapshot(pcmBytes: ByteArray) {}
+
+        /**
+         * Emitted when [enableClauseStreaming] is true and a natural mid-sentence breath (~750ms)
+         * occurs after >= 1.5s of speech. [onCaptured] then receives only the remaining tail bytes.
+         */
+        fun onClauseChunk(pcmBytes: ByteArray) {}
     }
 
     private var captureJob: Job? = null
@@ -41,6 +51,8 @@ class LocalAudioCaptureEngine {
         noSpeechTimeoutMs: Long,
         noiseFilterMode: NoiseFilterMode = NoiseFilterMode.NORMAL,
         hardwareNoiseReduction: Boolean = true,
+        enableLiveSnapshots: Boolean = false,
+        enableClauseStreaming: Boolean = false,
         callbacks: Callbacks
     ) {
         stop()
@@ -58,7 +70,7 @@ class LocalAudioCaptureEngine {
                 return@launch
             }
 
-            // Always prefer VOICE_RECOGNITION first; if an OEM HAL yields dead silence,
+            // Prefer VOICE_RECOGNITION first; if an OEM HAL yields dead silence,
             // automatically switch to raw MediaRecorder.AudioSource.MIC mid-session.
             val primarySources = listOf(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION to (hardwareNoiseReduction && noiseFilterMode != NoiseFilterMode.NORMAL),
@@ -74,6 +86,15 @@ class LocalAudioCaptureEngine {
             var noiseFloorRms = 110f
             var calibratedFrames = 0
             var peakRms = 0f
+
+            // Live preview & clause-streaming trackers
+            var lastSnapshotTime = 0L
+            var lastSnapshotByteSize = 0
+            var clauseStartByteOffset = 0
+            var clauseHasSpeech = false
+            var clauseSpeechFrames = 0
+            var clauseEmittedCount = 0
+
             // 100Hz 1st-order high-pass filter state (cuts AC hum, wind rumble, traffic bass)
             var hpPrevIn = 0f
             var hpPrevOut = 0f
@@ -180,11 +201,19 @@ class LocalAudioCaptureEngine {
                             hpPrevOut = 0f
                             startTime = now
                             lastSpeechTime = now
+                            clauseStartByteOffset = 0
+                            clauseHasSpeech = false
+                            clauseSpeechFrames = 0
+                            lastSnapshotByteSize = 0
                             break
                         }
 
-                        // Min-tracking noise floor calibration: never let immediate user speech
-                        // during the first 200ms poison the ambient noise floor.
+                        // Adaptive min-tracking noise floor calibration:
+                        // Also gently adapts upward during quiet non-speech periods so steady OEM/AC hum
+                        // can never lock silence detection indefinitely.
+                        val currentDynamicThreshold = (noiseFloorRms * thresholdMultiplier)
+                            .coerceIn(thresholdFloor, thresholdCap)
+
                         if (calibratedFrames < 4) {
                             if (rms > 1f) {
                                 noiseFloorRms = if (calibratedFrames == 0) {
@@ -197,19 +226,27 @@ class LocalAudioCaptureEngine {
                         } else if (!speechStarted && rms < noiseFloorRms * 1.5f) {
                             noiseFloorRms = (noiseFloorRms * 0.90f + rms * 0.10f).coerceIn(45f, 480f)
                         } else if (rms < noiseFloorRms) {
-                            noiseFloorRms = (noiseFloorRms * 0.85f + rms * 0.15f).coerceIn(45f, 480f)
+                            noiseFloorRms = (noiseFloorRms * 0.88f + rms * 0.12f).coerceIn(45f, 420f)
+                        } else if (speechStarted && rms < currentDynamicThreshold * 0.92f) {
+                            noiseFloorRms = (noiseFloorRms * 0.96f + rms * 0.04f).coerceIn(45f, 420f)
                         }
 
-                        val dynamicThreshold = (noiseFloorRms * thresholdMultiplier).coerceIn(thresholdFloor, thresholdCap)
+                        val dynamicThreshold = (noiseFloorRms * thresholdMultiplier)
+                            .coerceIn(thresholdFloor, thresholdCap)
                         val normalized = (rms / (dynamicThreshold * 2.2f)).coerceIn(0.05f, 1f)
 
                         if (rms >= dynamicThreshold) {
                             consecutiveSpeechFrames++
-                            if (speechStarted || consecutiveSpeechFrames >= 2 || rms >= dynamicThreshold * 1.35f) {
+                            // Require >=2 consecutive frames (100ms) or a clear voice peak (>=1.45x)
+                            // so single 50ms ambient crackles/hum spikes never reset silence timeout.
+                            val confirmedSpeechFrame = consecutiveSpeechFrames >= 2 || rms >= dynamicThreshold * 1.45f
+                            if (confirmedSpeechFrame) {
                                 speechStarted = true
                                 lastSpeechTime = now
+                                clauseHasSpeech = true
+                                clauseSpeechFrames++
                             }
-                        } else if (!speechStarted) {
+                        } else {
                             consecutiveSpeechFrames = 0
                         }
 
@@ -217,11 +254,55 @@ class LocalAudioCaptureEngine {
                             callbacks.onAmplitude(normalized, speechStarted)
                         }
 
+                        // Emit periodic live PCM snapshot (~800ms) for zero-cost local Sherpa live preview
+                        if (enableLiveSnapshots &&
+                            speechStarted &&
+                            !manualFinishRequested &&
+                            (now - lastSnapshotTime) >= LIVE_SNAPSHOT_INTERVAL_MS &&
+                            pcmOut.size() - lastSnapshotByteSize >= 9600 // >= 300ms new audio
+                        ) {
+                            lastSnapshotTime = now
+                            lastSnapshotByteSize = pcmOut.size()
+                            val snapshot = pcmOut.toByteArray()
+                            val bounded = if (snapshot.size > MAX_LIVE_SNAPSHOT_BYTES) {
+                                snapshot.copyOfRange(snapshot.size - MAX_LIVE_SNAPSHOT_BYTES, snapshot.size)
+                            } else {
+                                snapshot
+                            }
+                            withContext(Dispatchers.Main) {
+                                callbacks.onLiveSnapshot(bounded)
+                            }
+                        }
+
+                        // Emit completed mid-sentence clause chunk (~750ms natural breath after >=1.5s speech)
+                        // for pure-cloud progressive OpenAI/Groq streaming without double-billing!
+                        val silentMs = now - lastSpeechTime
+                        if (enableClauseStreaming &&
+                            speechStarted &&
+                            clauseHasSpeech &&
+                            clauseSpeechFrames >= 24 && // >= ~1.2s active speech frames
+                            silentMs in CLAUSE_PAUSE_MS until (silenceTimeoutMs - 300L).coerceAtLeast(CLAUSE_PAUSE_MS + 200L) &&
+                            !manualFinishRequested
+                        ) {
+                            val totalBytes = pcmOut.size()
+                            if (totalBytes - clauseStartByteOffset >= 32_000) { // >= 1.0s audio
+                                val full = pcmOut.toByteArray()
+                                val chunk = full.copyOfRange(clauseStartByteOffset, full.size)
+                                clauseStartByteOffset = full.size
+                                clauseHasSpeech = false
+                                clauseSpeechFrames = 0
+                                clauseEmittedCount++
+                                withContext(Dispatchers.Main) {
+                                    callbacks.onClauseChunk(chunk)
+                                }
+                            }
+                        }
+
                         if (manualFinishRequested) {
                             break
                         }
 
-                        if (speechStarted && (now - lastSpeechTime) >= silenceTimeoutMs) {
+                        if (speechStarted && silentMs >= silenceTimeoutMs) {
                             break
                         }
 
@@ -266,10 +347,20 @@ class LocalAudioCaptureEngine {
             }
 
             if (!isActive) return@launch
-            val bytes = pcmOut.toByteArray()
-            val hasSoftManualSpeech = manualFinishRequested && peakRms >= 80f && bytes.size > 3200
-            if ((speechStarted || hasSoftManualSpeech) && bytes.size > 3200) {
-                withContext(Dispatchers.Main) { callbacks.onCaptured(bytes) }
+            val allBytes = pcmOut.toByteArray()
+            val finalBytes = if (enableClauseStreaming && clauseEmittedCount > 0) {
+                if (clauseHasSpeech && allBytes.size - clauseStartByteOffset > 4800) {
+                    allBytes.copyOfRange(clauseStartByteOffset, allBytes.size)
+                } else {
+                    ByteArray(0)
+                }
+            } else {
+                allBytes
+            }
+
+            val hasSoftManualSpeech = manualFinishRequested && peakRms >= 80f && allBytes.size > 3200
+            if (clauseEmittedCount > 0 || ((speechStarted || hasSoftManualSpeech) && finalBytes.size > 3200)) {
+                withContext(Dispatchers.Main) { callbacks.onCaptured(finalBytes) }
             } else {
                 withContext(Dispatchers.Main) { callbacks.onNoSpeechTimeout() }
             }
@@ -301,6 +392,8 @@ class LocalAudioCaptureEngine {
     }
 
     companion object {
-        private const val SPEECH_RMS_THRESHOLD = 420f
+        private const val LIVE_SNAPSHOT_INTERVAL_MS = 820L
+        private const val CLAUSE_PAUSE_MS = 780L
+        private const val MAX_LIVE_SNAPSHOT_BYTES = 16000 * 2 * 14 // keep latest 14s for fast live preview
     }
 }

@@ -25,6 +25,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.dx9901mk5.pixelvoiceime.PixelVoiceApp
+import com.dx9901mk5.pixelvoiceime.ai.AudioCompressor
 import com.dx9901mk5.pixelvoiceime.ai.GeminiResult
 import com.dx9901mk5.pixelvoiceime.ai.LocalTextPolisher
 import com.dx9901mk5.pixelvoiceime.ai.LocalTranslator
@@ -45,6 +46,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * PixelVoice IME Service:
@@ -66,6 +68,10 @@ class PixelVoiceImeService : InputMethodService() {
     private var inputComposeView: ComposeView? = null
     private var activePolishJob: Job? = null
     private var autoReturnJob: Job? = null
+    private var livePreviewJob: Job? = null
+    private var warmupJob: Job? = null
+    private var clauseChainJob: Job? = null
+    private val streamedCloudClauses = mutableListOf<String>()
     private var usingAudioCaptureEngine: Boolean = false
     private var usingLocalSherpa: Boolean = false
     private var usingCustomOpenAi: Boolean = false
@@ -341,8 +347,24 @@ class PixelVoiceImeService : InputMethodService() {
         usingCustomOpenAi = useCustomOpenAiMode
 
         if (shouldUseAudioCapture) {
+            streamedCloudClauses.clear()
+            if (useCustomOpenAiMode) {
+                warmupJob?.cancel()
+                warmupJob = serviceScope.launch {
+                    app.openAiClient.warmupConnection(config.customAsrEndpoint)
+                }
+            }
+            val useLocalSherpaLivePreview =
+                config.liveStreamingPreviewEnabled && sherpaReady && !voiceprintLockActive
+            val useCloudClauseStreaming =
+                config.liveStreamingPreviewEnabled && useCustomOpenAiMode && !sherpaReady && !voiceprintLockActive
+
             val engineLabel = when {
-                useCustomOpenAiMode -> "自架 / OpenAI 端點"
+                useCustomOpenAiMode && config.customAsrEndpoint.contains("groq", ignoreCase = true) ->
+                    "Groq 極速"
+                useCustomOpenAiMode && config.customAsrEndpoint.contains("openai.com", ignoreCase = true) ->
+                    "OpenAI 語音"
+                useCustomOpenAiMode -> "OpenAI 相容端點"
                 useSherpaLocalMode -> "本地極速 (Sherpa)"
                 else -> "Audio + Gemini"
             }
@@ -358,6 +380,8 @@ class PixelVoiceImeService : InputMethodService() {
                 noSpeechTimeoutMs = config.noSpeechTimeoutMs,
                 noiseFilterMode = config.noiseFilterMode,
                 hardwareNoiseReduction = config.hardwareNoiseReduction,
+                enableLiveSnapshots = useLocalSherpaLivePreview,
+                enableClauseStreaming = useCloudClauseStreaming,
                 callbacks = object : LocalAudioCaptureEngine.Callbacks {
                     override fun onAmplitude(normalized: Float, speechDetected: Boolean) {
                         val cur = sessionState.value
@@ -369,7 +393,68 @@ class PixelVoiceImeService : InputMethodService() {
                         }
                     }
 
+                    override fun onLiveSnapshot(pcmBytes: ByteArray) {
+                        if (!useLocalSherpaLivePreview) return
+                        if (livePreviewJob?.isActive == true) return
+                        livePreviewJob = serviceScope.launch {
+                            val rawPreview = app.localSherpaAsrEngine.transcribeLivePreview(
+                                pcmBytes = pcmBytes,
+                                bcp47 = config.activeLanguageTag
+                            ) ?: return@launch
+                            val formatted = formatLivePreviewText(rawPreview, config)
+                            if (formatted.isNotBlank()) {
+                                val cur = sessionState.value
+                                if (cur is VoiceSessionState.Listening) {
+                                    sessionState.value = cur.copy(
+                                        partialText = formatted,
+                                        speechDetected = true
+                                    )
+                                    currentInputConnection?.setComposingText(formatted, 1)
+                                }
+                            }
+                        }
+                    }
+
+                    override fun onClauseChunk(pcmBytes: ByteArray) {
+                        if (!useCloudClauseStreaming) return
+                        val prevJob = clauseChainJob
+                        clauseChainJob = serviceScope.launch {
+                            prevJob?.join()
+                            val encoded = withContext(Dispatchers.IO) {
+                                AudioCompressor.compressPcm16(this@PixelVoiceImeService, pcmBytes)
+                            }
+                            val priorContext = streamedCloudClauses.joinToString("")
+                            val whisperPrompt = app.customDictionaryStore.buildWhisperPrompt()
+                            val res = app.openAiClient.transcribeAudio(
+                                audio = encoded,
+                                endpoint = config.customAsrEndpoint,
+                                model = config.customAsrModel,
+                                apiKey = config.customAsrApiKey,
+                                languageTag = config.activeLanguageTag,
+                                promptHint = whisperPrompt,
+                                contextBeforeCursor = priorContext
+                            )
+                            if (res is GeminiResult.Success) {
+                                val chunkText = formatLivePreviewText(res.data.trim(), config)
+                                if (chunkText.isNotBlank()) {
+                                    streamedCloudClauses.add(chunkText)
+                                    val joined = joinStreamedClauses(streamedCloudClauses, config.activeLanguageTag)
+                                    val cur = sessionState.value
+                                    if (cur is VoiceSessionState.Listening) {
+                                        sessionState.value = cur.copy(
+                                            partialText = joined,
+                                            speechDetected = true
+                                        )
+                                        currentInputConnection?.setComposingText(joined, 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     override fun onCaptured(pcmBytes: ByteArray) {
+                        livePreviewJob?.cancel()
+                        livePreviewJob = null
                         if (voiceprintLockActive) {
                             activePolishJob = serviceScope.launch {
                                 sessionState.value = VoiceSessionState.Polishing(
@@ -393,11 +478,17 @@ class PixelVoiceImeService : InputMethodService() {
                     }
 
                     override fun onNoSpeechTimeout() {
+                        livePreviewJob?.cancel()
+                        livePreviewJob = null
+                        currentInputConnection?.setComposingText("", 1)
                         Log.w("DxVoiceDiag", "LocalAudioCapture onNoSpeechTimeout (lang=${config.activeLanguageTag}, noise=${config.noiseFilterMode}, hwNr=${config.hardwareNoiseReduction})")
                         handleNoSpeechAutoReturn("未偵測到語音")
                     }
 
                     override fun onError(message: String) {
+                        livePreviewJob?.cancel()
+                        livePreviewJob = null
+                        currentInputConnection?.finishComposingText()
                         Log.e("DxVoiceDiag", "LocalAudioCapture onError: $message")
                         sessionState.value = VoiceSessionState.Error(message)
                     }
@@ -641,94 +732,192 @@ class PixelVoiceImeService : InputMethodService() {
     private fun processCapturedAudioWithCustomEndpoint(pcmBytes: ByteArray) {
         val config = app.prefs.config.value
         val hasGeminiKey = app.apiKeyStore.hasApiKey.value
+        val sherpaFallbackReady = app.localSherpaAsrEngine.isReadyForLanguage(config.activeLanguageTag)
+        val cursorContext = if (config.includeSurroundingContext) {
+            currentInputConnection?.getTextBeforeCursor(36, 0)?.toString().orEmpty()
+        } else {
+            ""
+        }
 
         activePolishJob = serviceScope.launch {
+            val initialPreview = joinStreamedClauses(streamedCloudClauses, config.activeLanguageTag)
             sessionState.value = VoiceSessionState.Polishing(
-                rawText = "",
-                statusText = "正在送交自架 / OpenAI 語音端點辨識…"
+                rawText = initialPreview,
+                statusText = "正在極速壓縮並送交 OpenAI / Groq 辨識…"
             )
-            val wav = WavEncoder.pcm16ToWav(pcmBytes)
+
+            // Wait for any in-flight progressive clause uploads first
+            clauseChainJob?.join()
+            clauseChainJob = null
+
+            val priorClauses = streamedCloudClauses.toList()
+            streamedCloudClauses.clear()
+            val priorJoined = joinStreamedClauses(priorClauses, config.activeLanguageTag)
             val whisperPrompt = app.customDictionaryStore.buildWhisperPrompt()
             val llmHints = app.customDictionaryStore.buildLlmReferenceHints()
-            when (
-                val asrRes = app.openAiClient.transcribeAudio(
-                    wavBytes = wav,
-                    endpoint = config.customAsrEndpoint,
-                    model = config.customAsrModel,
-                    apiKey = config.customAsrApiKey,
-                    languageTag = config.activeLanguageTag,
-                    promptHint = whisperPrompt
-                )
-            ) {
-                is GeminiResult.Success -> {
-                    val rawText = asrRes.data.trim()
-                    if (rawText.isBlank()) {
-                        sessionState.value = VoiceSessionState.Idle
-                        return@launch
-                    }
 
-                    val targetName = if (config.targetTranslationLang.isNotBlank()) {
-                        LocalTranslator.findTarget(config.targetTranslationLang).fullName
-                    } else ""
+            var tailText = ""
+            var cloudErrorMsg: String? = null
 
-                    if (config.customLlmEnabled && config.customLlmEndpoint.isNotBlank()) {
-                        sessionState.value = VoiceSessionState.Polishing(
-                            rawText = rawText,
-                            statusText = "正在透過自訂 LLM 端點修潤…"
-                        )
-                        val llmRes = app.openAiClient.polishOrTranslateText(
-                            text = rawText,
-                            endpoint = config.customLlmEndpoint,
-                            model = config.customLlmModel,
-                            apiKey = config.customLlmApiKey,
-                            languageTag = config.activeLanguageTag,
-                            autoPunctuation = config.autoPunctuation,
-                            removeFillers = config.removeFillerWords,
-                            targetTranslationName = targetName,
-                            referenceHints = llmHints
-                        )
-                        if (llmRes is GeminiResult.Success) {
-                            val normalized = if (config.targetTranslationLang.isBlank()) {
-                                app.geminiPolisher.normalizeClausePunctuation(llmRes.data, config.activeLanguageTag)
-                            } else {
-                                llmRes.data
-                            }
-                            commitAndMaybeReturn(
-                                rawText = rawText,
-                                finalText = normalized.ifBlank { rawText },
-                                wasAiPolished = true
-                            )
-                            return@launch
-                        }
-                    }
-
-                    val localPolished = LocalTextPolisher.polish(
-                        rawText = rawText,
-                        languageTag = config.activeLanguageTag,
-                        autoPunctuation = config.autoPunctuation,
-                        removeFillers = config.removeFillerWords,
-                        applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled,
-                        punctuationModel = app.localSherpaAsrEngine.getPunctuationModel(),
-                        polisherHelper = app.geminiPolisher
-                    )
-                    val finalText = applyTranslationIfNeeded(
-                        text = localPolished,
-                        sourceTag = config.activeLanguageTag,
-                        targetCode = config.targetTranslationLang,
-                        hasApiKey = hasGeminiKey
-                    )
-                    commitAndMaybeReturn(
-                        rawText = rawText,
-                        finalText = finalText,
-                        wasAiPolished = false
-                    )
+            if (pcmBytes.size > 3200) {
+                val encodedAudio = withContext(Dispatchers.IO) {
+                    AudioCompressor.compressPcm16(this@PixelVoiceImeService, pcmBytes)
                 }
-
-                is GeminiResult.Error -> {
-                    sessionState.value = VoiceSessionState.Error("端點辨識失敗：${asrRes.message}")
+                val contextHint = priorJoined.ifBlank { cursorContext }
+                when (
+                    val asrRes = app.openAiClient.transcribeAudio(
+                        audio = encodedAudio,
+                        endpoint = config.customAsrEndpoint,
+                        model = config.customAsrModel,
+                        apiKey = config.customAsrApiKey,
+                        languageTag = config.activeLanguageTag,
+                        promptHint = whisperPrompt,
+                        contextBeforeCursor = contextHint,
+                        onStreamDelta = { deltaAccum ->
+                            val liveCombined = if (priorJoined.isNotBlank()) {
+                                joinStreamedClauses(priorClauses + deltaAccum, config.activeLanguageTag)
+                            } else {
+                                deltaAccum
+                            }
+                            val formattedLive = formatLivePreviewText(liveCombined, config)
+                            serviceScope.launch {
+                                if (sessionState.value is VoiceSessionState.Polishing) {
+                                    sessionState.value = VoiceSessionState.Polishing(
+                                        rawText = formattedLive,
+                                        statusText = "OpenAI 即時串流接收中…"
+                                    )
+                                }
+                                currentInputConnection?.setComposingText(formattedLive, 1)
+                            }
+                        }
+                    )
+                ) {
+                    is GeminiResult.Success -> {
+                        tailText = asrRes.data.trim()
+                    }
+                    is GeminiResult.Error -> {
+                        cloudErrorMsg = asrRes.message
+                    }
                 }
             }
+
+            if (cloudErrorMsg != null) {
+                Log.w("DxVoiceDiag", "OpenAiCompatibleClient error: $cloudErrorMsg (priorClauses=${priorClauses.size}, sherpaFallback=$sherpaFallbackReady)")
+                if (priorJoined.isBlank() && sherpaFallbackReady && pcmBytes.size > 3200) {
+                    // Seamless zero-loss fallback: transcribe the exact same captured PCM locally with Sherpa!
+                    processCapturedAudioWithSherpa(pcmBytes)
+                    return@launch
+                } else if (priorJoined.isBlank()) {
+                    currentInputConnection?.setComposingText("", 1)
+                    sessionState.value = VoiceSessionState.Error("端點辨識失敗：$cloudErrorMsg")
+                    return@launch
+                }
+            }
+
+            val combinedParts = buildList {
+                addAll(priorClauses)
+                if (tailText.isNotBlank()) add(tailText)
+            }
+            val rawText = joinStreamedClauses(combinedParts, config.activeLanguageTag).trim()
+            if (rawText.isBlank()) {
+                currentInputConnection?.setComposingText("", 1)
+                sessionState.value = VoiceSessionState.Idle
+                return@launch
+            }
+
+            val targetName = if (config.targetTranslationLang.isNotBlank()) {
+                LocalTranslator.findTarget(config.targetTranslationLang).fullName
+            } else ""
+
+            if (config.customLlmEnabled && config.customLlmEndpoint.isNotBlank()) {
+                sessionState.value = VoiceSessionState.Polishing(
+                    rawText = rawText,
+                    statusText = "正在透過自訂 LLM 端點修潤…"
+                )
+                val llmRes = app.openAiClient.polishOrTranslateText(
+                    text = rawText,
+                    endpoint = config.customLlmEndpoint,
+                    model = config.customLlmModel,
+                    apiKey = config.customLlmApiKey,
+                    languageTag = config.activeLanguageTag,
+                    autoPunctuation = config.autoPunctuation,
+                    removeFillers = config.removeFillerWords,
+                    targetTranslationName = targetName,
+                    referenceHints = llmHints
+                )
+                if (llmRes is GeminiResult.Success) {
+                    val normalized = if (config.targetTranslationLang.isBlank()) {
+                        app.geminiPolisher.normalizeClausePunctuation(llmRes.data, config.activeLanguageTag)
+                    } else {
+                        llmRes.data
+                    }
+                    commitAndMaybeReturn(
+                        rawText = rawText,
+                        finalText = normalized.ifBlank { rawText },
+                        wasAiPolished = true
+                    )
+                    return@launch
+                }
+            }
+
+            val localPolished = LocalTextPolisher.polish(
+                rawText = rawText,
+                languageTag = config.activeLanguageTag,
+                autoPunctuation = config.autoPunctuation,
+                removeFillers = config.removeFillerWords,
+                applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled,
+                punctuationModel = app.localSherpaAsrEngine.getPunctuationModel(),
+                polisherHelper = app.geminiPolisher
+            )
+            val finalText = applyTranslationIfNeeded(
+                text = localPolished,
+                sourceTag = config.activeLanguageTag,
+                targetCode = config.targetTranslationLang,
+                hasApiKey = hasGeminiKey
+            )
+            commitAndMaybeReturn(
+                rawText = rawText,
+                finalText = finalText,
+                wasAiPolished = false
+            )
         }
+    }
+
+    private fun formatLivePreviewText(
+        rawText: String,
+        config: com.dx9901mk5.pixelvoiceime.data.VoiceImeConfig
+    ): String {
+        val converted = if (
+            !config.activeLanguageTag.startsWith("zh-CN", ignoreCase = true) &&
+            (config.activeLanguageTag.startsWith("zh", ignoreCase = true) ||
+                config.activeLanguageTag.startsWith("yue", ignoreCase = true))
+        ) {
+            LocalTextPolisher.toTraditionalTaiwan(
+                rawText,
+                applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled
+            )
+        } else {
+            rawText
+        }
+        return app.customDictionaryStore.applyReplacements(converted).trim()
+    }
+
+    private fun joinStreamedClauses(clauses: List<String>, languageTag: String): String {
+        val clean = clauses.map { it.trim() }.filter { it.isNotBlank() }
+        if (clean.isEmpty()) return ""
+        val isCjk = languageTag.startsWith("zh", ignoreCase = true) ||
+            languageTag.startsWith("ja", ignoreCase = true) ||
+            languageTag.startsWith("yue", ignoreCase = true)
+        if (!isCjk) return clean.joinToString(" ")
+        val sb = StringBuilder()
+        val endPunct = setOf('，', '。', '？', '！', '、', '；', ',', '.', '?', '!')
+        clean.forEachIndexed { idx, part ->
+            if (idx > 0 && sb.isNotEmpty() && sb.last() !in endPunct) {
+                sb.append('，')
+            }
+            sb.append(part)
+        }
+        return sb.toString()
     }
 
     private fun processCapturedAudioWithSherpa(pcmBytes: ByteArray) {
@@ -1128,6 +1317,13 @@ class PixelVoiceImeService : InputMethodService() {
     private fun cancelPendingJobs() {
         activePolishJob?.cancel()
         activePolishJob = null
+        livePreviewJob?.cancel()
+        livePreviewJob = null
+        warmupJob?.cancel()
+        warmupJob = null
+        clauseChainJob?.cancel()
+        clauseChainJob = null
+        streamedCloudClauses.clear()
         cancelAutoReturn()
     }
 
