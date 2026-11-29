@@ -249,8 +249,12 @@ object LocalTextPolisher {
 
         // Run CT-Transformer punctuation BEFORE Simplified->Traditional conversion
         // because CT-Transformer's vocabulary is Simplified Chinese (feeding Traditional causes OOV/weird output).
+        // Skip CT-Transformer if the incoming transcript already carries CJK clause/sentence punctuation
+        // (e.g. from OpenAI/Groq or pause-segmented speech) to prevent stacked over-punctuation.
+        val alreadyHasCjkPunctuation = text.any { it in setOf('，', '。', '？', '！', '；') }
         if (autoPunctuation) {
-            if (punctuationModel != null &&
+            if (!alreadyHasCjkPunctuation &&
+                punctuationModel != null &&
                 (languageTag.startsWith("zh", ignoreCase = true) ||
                     languageTag.startsWith("en", ignoreCase = true) ||
                     languageTag.startsWith("yue", ignoreCase = true))

@@ -406,14 +406,17 @@ class AndroidSpeechEngine(
                 if (text.isNotBlank()) {
                     cancelFinishTimer()
                     val now = System.currentTimeMillis()
-                    if (lastPartial.isNotBlank() &&
+                    if (lastPartial.length >= MIN_CHARS_BEFORE_PAUSE_COMMA &&
                         text.length > lastPartial.length &&
                         text != lastPartial &&
                         lastPartialChangeAtMs > 0L &&
-                        now - lastPartialChangeAtMs >= 450L
+                        now - lastPartialChangeAtMs >= PAUSE_COMMA_THRESHOLD_MS
                     ) {
                         val lastCh = lastPartial.last()
-                        if (lastCh !in setOf('，', '。', '？', '！', ',', '.', '?', '!', '；', ';')) {
+                        val prevBreak = pauseBreakLengths.lastOrNull() ?: 0
+                        if (lastCh !in setOf('，', '。', '？', '！', ',', '.', '?', '!', '；', ';') &&
+                            lastPartial.length - prevBreak >= MIN_CHARS_BETWEEN_PAUSE_COMMAS
+                        ) {
                             pauseBreakLengths.add(lastPartial.length)
                         }
                     }
@@ -471,9 +474,13 @@ class AndroidSpeechEngine(
         val punctSet = setOf('，', '。', '？', '！', ',', '.', '?', '!', '；', ';', '、')
         val sb = StringBuilder(text)
         var offset = 0
+        var lastInsertedIdx = -MIN_CHARS_BETWEEN_PAUSE_COMMAS
         for (rawIdx in pauseBreakLengths.distinct().sorted()) {
             val idx = rawIdx + offset
-            if (idx <= 0 || idx >= sb.length) continue
+            if (idx < MIN_CHARS_BEFORE_PAUSE_COMMA || idx > sb.length - 2) continue
+            if (idx - lastInsertedIdx < MIN_CHARS_BETWEEN_PAUSE_COMMAS) continue
+            val recentWindowStart = (idx - MIN_CHARS_BETWEEN_PAUSE_COMMAS).coerceAtLeast(0)
+            if ((recentWindowStart until idx).any { sb[it] in punctSet }) continue
             val prev = sb[idx - 1]
             val next = sb[idx]
             if (prev !in punctSet && next !in punctSet && !prev.isWhitespace()) {
@@ -481,8 +488,10 @@ class AndroidSpeechEngine(
                 if (isCjkBoundary) {
                     if (next.isWhitespace()) {
                         sb.setCharAt(idx, '，')
+                        lastInsertedIdx = idx
                     } else {
                         sb.insert(idx, '，')
+                        lastInsertedIdx = idx
                         offset++
                     }
                 }
@@ -517,6 +526,11 @@ class AndroidSpeechEngine(
     }
 
     companion object {
+        // Require a genuine >1s human clause pause so normal speech cadence or ASR stream jitter
+        // never fragments phrases with premature commas (e.g. "似乎，有，別的問題").
+        private const val PAUSE_COMMA_THRESHOLD_MS = 1050L
+        private const val MIN_CHARS_BEFORE_PAUSE_COMMA = 3
+        private const val MIN_CHARS_BETWEEN_PAUSE_COMMAS = 3
         private val PREFERRED_GOOGLE_RECOGNIZER_PACKAGES = listOf(
             "com.google.android.tts",
             "com.google.android.as",

@@ -183,6 +183,7 @@ class GeminiPolisher(
         }
         return sb.toString()
             .replace(Regex("""[，,]+"""), "，")
+            .replace(Regex("""(?<=[\p{IsHan}])[，,]([有是在的了也就都很會要能把被給跟和與為從向往但卻而才又再還更最會让给从为却还])[，,](?=[\p{IsHan}])"""), "$1")
             .replace(Regex("""[、]+"""), "、")
             .replace(Regex("""[。]+"""), "。")
             .replace(Regex("""[？]+"""), "？")

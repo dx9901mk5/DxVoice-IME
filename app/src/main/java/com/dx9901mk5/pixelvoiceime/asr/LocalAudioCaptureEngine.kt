@@ -393,7 +393,7 @@ class LocalAudioCaptureEngine {
 
     companion object {
         private const val LIVE_SNAPSHOT_INTERVAL_MS = 820L
-        private const val CLAUSE_PAUSE_MS = 780L
+        private const val CLAUSE_PAUSE_MS = 1150L
         private const val MAX_LIVE_SNAPSHOT_BYTES = 16000 * 2 * 14 // keep latest 14s for fast live preview
     }
 }

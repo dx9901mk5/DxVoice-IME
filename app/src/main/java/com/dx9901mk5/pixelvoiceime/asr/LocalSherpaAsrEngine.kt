@@ -130,7 +130,14 @@ class LocalSherpaAsrEngine(
             bcp47.startsWith("ko", ignoreCase = true) ||
             bcp47.startsWith("yue", ignoreCase = true)
         val joined = if (isCjk) {
-            decodedParts.joinToString("，")
+            buildString {
+                decodedParts.forEachIndexed { idx, part ->
+                    if (idx > 0 && length >= 3 && part.length >= 2) {
+                        append('，')
+                    }
+                    append(part)
+                }
+            }
         } else {
             decodedParts.joinToString(", ")
         }
@@ -250,12 +257,12 @@ class LocalSherpaAsrEngine(
     }
 
     /**
-     * Splits 16kHz 16-bit mono PCM bytes into speech segments whenever internal silence >= 450ms,
+     * Splits 16kHz 16-bit mono PCM bytes into speech segments whenever internal silence >= 950ms,
      * using an adaptive noise floor computed from the recording itself.
      */
     private fun splitPcmBySilence(pcmBytes: ByteArray): List<ByteArray> {
         val frameBytes = 1600 // 50ms at 16kHz 16-bit mono
-        val minSilenceFrames = 9 // 9 * 50ms = 450ms
+        val minSilenceFrames = 19 // 19 * 50ms = 950ms (prevents over-splitting normal speech pauses)
         val minSpeechFramesPerSegment = 3 // 3 * 50ms = 150ms (keeps short replies like 好喔/謝謝)
 
         val frameRmsList = ArrayList<Float>(pcmBytes.size / frameBytes + 1)
