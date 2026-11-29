@@ -457,12 +457,13 @@ fun ImeKeyboardPanel(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Keyboard,
-                                contentDescription = stringResource(R.string.ime_return_cd),
+                                contentDescription = stringResource(R.string.ime_return_cd) +
+                                    if (previousImeLabel.isNotBlank()) "（$previousImeLabel）" else "",
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                text = previousImeLabel.ifBlank { stringResource(R.string.ime_return_default) },
+                                text = stringResource(R.string.ime_return_default),
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis

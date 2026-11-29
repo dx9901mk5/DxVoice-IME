@@ -328,7 +328,8 @@
     <string name="ime_error_retry">%1$s（點擊下方麥克風重試）</string>
     <string name="ime_idle_prompt">待機中，點擊麥克風開始語音輸入</string>
     <string name="ime_return_cd">切回原輸入法</string>
-    <string name="ime_return_default">切回鍵盤</string>
+    <string name="ime_return_default">切回</string>
+    <string name="ime_return_need_a11y">切回失敗：請到 DxVoice-IME 設定開啟「無障礙」，即可自動切回原本的鍵盤。</string>
     <string name="ime_stop_cd">完成收音</string>
     <string name="ime_start_cd">開始語音輸入</string>
     <string name="ime_backspace_cd">刪除</string>

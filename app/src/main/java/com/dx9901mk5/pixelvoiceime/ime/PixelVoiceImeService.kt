@@ -1443,10 +1443,35 @@ class PixelVoiceImeService : InputMethodService() {
         // stuck on DxVoice-IME or dropped straight into the system picker.
         returnSwitchJob = serviceScope.launch {
             if (!targetImeId.isNullOrBlank()) {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                val targetSubtype = runCatching {
+                    val info = imm.enabledInputMethodList.firstOrNull { it.id == targetImeId }
+                    info?.let { imm.getEnabledInputMethodSubtypeList(it, true).firstOrNull() }
+                }.getOrNull()
                 val attempts: List<Pair<String, () -> Boolean>> = listOf(
                     "switchInputMethod" to {
                         switchInputMethod(targetImeId)
                         true
+                    },
+                    // Some ROMs reject the subtype-less call but accept an explicit enabled subtype of the target
+                    "switchInputMethodWithSubtype" to {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && targetSubtype != null) {
+                            switchInputMethod(targetImeId, targetSubtype)
+                            true
+                        } else {
+                            false
+                        }
+                    },
+                    // Legacy IMM entry point that still routes through the IME window token
+                    "immSetInputMethod" to {
+                        val token = window?.window?.attributes?.token
+                        if (token != null) {
+                            @Suppress("DEPRECATION")
+                            imm.setInputMethod(token, targetImeId)
+                            true
+                        } else {
+                            false
+                        }
                     },
                     "a11y" to { PixelVoiceAccessibilityService.switchToTargetIme(targetImeId) },
                     "secureSettings" to {
@@ -1494,6 +1519,20 @@ class PixelVoiceImeService : InputMethodService() {
                     targetLabel = resolveImeLabel(targetImeId)
                 )
             Log.w("DxVoiceDiag", "returnToPreviousInputMethod fallback to picker (target=$targetImeId, a11yAutoSelect=$armed)")
+            if (!armed) {
+                // Without the accessibility service nobody can tap the picker for the user; tell them how to fix it
+                runCatching {
+                    val ctx = com.dx9901mk5.pixelvoiceime.ui.UiLocaleHelper.localizedContext(
+                        this@PixelVoiceImeService,
+                        app.prefs.config.value.uiLanguage
+                    )
+                    android.widget.Toast.makeText(
+                        this@PixelVoiceImeService,
+                        ctx.getString(com.dx9901mk5.pixelvoiceime.R.string.ime_return_need_a11y),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
             runCatching {
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()

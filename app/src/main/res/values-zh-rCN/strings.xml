@@ -328,7 +328,8 @@
     <string name="ime_error_retry">%1$s（点击下方麦克风重试）</string>
     <string name="ime_idle_prompt">待机中，点击麦克风开始语音输入</string>
     <string name="ime_return_cd">切回原输入法</string>
-    <string name="ime_return_default">切回键盘</string>
+    <string name="ime_return_default">切回</string>
+    <string name="ime_return_need_a11y">切回失败：请到 DxVoice-IME 设置开启“无障碍”，即可自动切回原本的键盘。</string>
     <string name="ime_stop_cd">完成收音</string>
     <string name="ime_start_cd">开始语音输入</string>
     <string name="ime_backspace_cd">删除</string>

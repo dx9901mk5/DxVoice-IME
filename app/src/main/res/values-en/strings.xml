@@ -328,7 +328,8 @@
     <string name="ime_error_retry">%1$s (Tap mic below to retry)</string>
     <string name="ime_idle_prompt">Idle — tap the mic to start voice typing</string>
     <string name="ime_return_cd">Return to previous keyboard</string>
-    <string name="ime_return_default">Keyboard</string>
+    <string name="ime_return_default">Back</string>
+    <string name="ime_return_need_a11y">Could not switch back: turn on Accessibility for DxVoice-IME in its settings to return to your keyboard automatically.</string>
     <string name="ime_stop_cd">Finish listening</string>
     <string name="ime_start_cd">Start voice input</string>
     <string name="ime_backspace_cd">Backspace</string>

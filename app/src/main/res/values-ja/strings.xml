@@ -328,7 +328,8 @@
     <string name="ime_error_retry">%1$s（下のマイクをタップして再試行）</string>
     <string name="ime_idle_prompt">待機中・マイクをタップして音声入力を開始</string>
     <string name="ime_return_cd">元のキーボードへ戻る</string>
-    <string name="ime_return_default">キーボード</string>
+    <string name="ime_return_default">戻る</string>
+    <string name="ime_return_need_a11y">切り替えに失敗しました。DxVoice-IME の設定でユーザー補助をオンにすると、元のキーボードへ自動で戻れます。</string>
     <string name="ime_stop_cd">録音終了</string>
     <string name="ime_start_cd">音声入力を開始</string>
     <string name="ime_backspace_cd">削除</string>
