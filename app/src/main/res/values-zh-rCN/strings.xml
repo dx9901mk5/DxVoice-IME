@@ -148,6 +148,13 @@
     <string name="offline_delete_pack">删除离线包</string>
     <string name="offline_download_pack">下载离线语音包 (~%1$dMB)</string>
     <string name="offline_download_failed">下载失败：%1$s</string>
+    <string name="offline_xasr_prompt_title">建议重新下载离线语系（160ms 真流式）</string>
+    <string name="offline_xasr_prompt_body_upgrade">离线中文语音包已全面升级为“X-ASR 160ms 极速真流式”（128 MB，内置标点），实现 Gboard 同级边讲边出字，并可在说完后自动交由 OpenAI / Groq / Gemini / 本地模型精修准确度。\n\n建议立即重新下载最新离线语系包以启用新引擎！</string>
+    <string name="offline_xasr_prompt_body_fresh">默认离线语系已升级为“X-ASR 160ms 极速真流式”（128 MB，内置标点），支持 0.16 秒低延迟边讲边出字，并在说完后自动交由 AI 模型精修准确度。\n\n建议立即下载离线语系包以获得最佳语音输入体验！</string>
+    <string name="offline_xasr_prompt_download_now">立即下载 (128 MB)</string>
+    <string name="offline_xasr_prompt_later">稍后再说</string>
+    <string name="offline_xasr_banner_title">⚡ 建议重新下载：160ms 极速真流式语系包 (128 MB)</string>
+    <string name="offline_xasr_banner_btn">一键下载 / 更新 160ms 离线语系</string>
 
     <!-- Models & Cloud Screen -->
     <string name="models_subtab_local">词库与本地模型</string>
@@ -297,7 +304,7 @@
     <string name="about_release_notes">更新内容 (%1$s)：</string>
     <string name="credits_title">开源模型、组件库与特别鸣谢</string>
     <string name="credits_intro">DxVoice-IME 构建于以下优秀的开源 AI 模型与开源软件项目，特此列出并致以诚挚感谢：</string>
-    <string name="credits_body">【开源语音与语言模型】\n• SenseVoice (FunAudioLLM / Alibaba)：中／粤／英／日／韩多语离线语音识别模型 (Apache-2.0)\n• OpenAI Whisper (Tiny / Base)：全球多语系离线语音识别模型 (MIT)\n• CT-Transformer (FunASR / Alibaba)：中／英离线自动标点模型 (MIT)\n• Qwen2.5-0.5B-Instruct (Alibaba Qwen / LiteRT Community)：设备端极速中文错字与语义润色小模型 (Apache-2.0)\n\n【开源推理引擎与组件库】\n• Sherpa-ONNX (k2-fsa / Next-gen Kaldi)：设备端语音识别与标点推理框架 (Apache-2.0)\n• Google MediaPipe Tasks GenAI (Google AI Edge)：设备端 LLM 推理引擎 (Apache-2.0)\n• AndroidX / Jetpack Compose / Material 3 (Google)：现代化界面与自适应双栏组件 (Apache-2.0)\n• OkHttp (Square) &amp; Apache Commons Compress：网络连接与离线模型压缩包解压 (Apache-2.0)\n• Android ICU (Unicode) &amp; Google ML Kit：完整繁简中文转换与设备端翻译</string>
+    <string name="credits_body">【开源语音与语言模型】\n• X-ASR 160ms Streaming Zipformer2 (Sherpa-ONNX / k2-fsa)：中／英低延迟实时流式语音识别与标点模型 (Apache-2.0)\n• SenseVoice (FunAudioLLM / Alibaba)：中／粤／英／日／韩多语离线语音识别模型 (Apache-2.0)\n• OpenAI Whisper (Tiny / Base)：全球多语系离线语音识别模型 (MIT)\n• CT-Transformer (FunASR / Alibaba)：中／英离线自动标点模型 (MIT)\n• Qwen2.5-0.5B-Instruct (Alibaba Qwen / LiteRT Community)：设备端极速中文错字与语义润色小模型 (Apache-2.0)\n\n【开源推理引擎与组件库】\n• Sherpa-ONNX (k2-fsa / Next-gen Kaldi)：设备端语音识别与标点推理框架 (Apache-2.0)\n• Google MediaPipe Tasks GenAI (Google AI Edge)：设备端 LLM 推理引擎 (Apache-2.0)\n• AndroidX / Jetpack Compose / Material 3 (Google)：现代化界面与自适应双栏组件 (Apache-2.0)\n• OkHttp (Square) &amp; Apache Commons Compress：网络连接与离线模型压缩包解压 (Apache-2.0)\n• Android ICU (Unicode) &amp; Google ML Kit：完整繁简中文转换与设备端翻译</string>
     <string name="credits_special_thanks">特别鸣谢：感谢协助开发与参与测试人员 — 晓东、Kimi！</string>
     <string name="credits_privacy_btn">查看隐私政策 ↗</string>
 
@@ -305,6 +312,7 @@
     <string name="ime_switch_lang">切换语系</string>
     <string name="ime_offline_ready">离线就绪</string>
     <string name="ime_online_download_pack">在线・下载语音包</string>
+    <string name="ime_upgrade_160ms_pack">重下 160ms 语系</string>
     <string name="ime_trans_prefix">译:%1$s</string>
     <string name="ime_lift_cd">上抬输入法面板高度</string>
     <string name="ime_settings_cd">输入法设置</string>

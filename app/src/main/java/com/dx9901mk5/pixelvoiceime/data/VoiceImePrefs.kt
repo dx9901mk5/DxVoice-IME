@@ -73,7 +73,8 @@ data class VoiceImeConfig(
     val voiceprintLockEnabled: Boolean = false,
     val voiceprintThreshold: Float = 0.50f,
     val imeBottomLiftDp: Int = 16,
-    val liveStreamingPreviewEnabled: Boolean = true
+    val liveStreamingPreviewEnabled: Boolean = true,
+    val dismissedXasrUpgradePrompt: Boolean = false
 ) {
     companion object {
         const val DEFAULT_GITHUB_REPO = "https://github.com/dx9901mk5/DxVoice-IME"
@@ -168,7 +169,8 @@ class VoiceImePrefs(context: Context) {
             voiceprintLockEnabled = prefs.getBoolean(KEY_VOICEPRINT_LOCK, false),
             voiceprintThreshold = prefs.getFloat(KEY_VOICEPRINT_THRESHOLD, 0.50f).coerceIn(0.35f, 0.75f),
             imeBottomLiftDp = prefs.getInt(KEY_IME_BOTTOM_LIFT_DP, 16).coerceIn(0, 80),
-            liveStreamingPreviewEnabled = prefs.getBoolean(KEY_LIVE_STREAMING_PREVIEW, true)
+            liveStreamingPreviewEnabled = prefs.getBoolean(KEY_LIVE_STREAMING_PREVIEW, true),
+            dismissedXasrUpgradePrompt = prefs.getBoolean(KEY_DISMISSED_XASR_UPGRADE_PROMPT, false)
         )
     }
 
@@ -216,6 +218,7 @@ class VoiceImePrefs(context: Context) {
             .putFloat(KEY_VOICEPRINT_THRESHOLD, updated.voiceprintThreshold)
             .putInt(KEY_IME_BOTTOM_LIFT_DP, updated.imeBottomLiftDp.coerceIn(0, 80))
             .putBoolean(KEY_LIVE_STREAMING_PREVIEW, updated.liveStreamingPreviewEnabled)
+            .putBoolean(KEY_DISMISSED_XASR_UPGRADE_PROMPT, updated.dismissedXasrUpgradePrompt)
             .apply()
         _config.value = updated
     }
@@ -269,5 +272,6 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_VOICEPRINT_THRESHOLD = "voiceprint_threshold"
         private const val KEY_IME_BOTTOM_LIFT_DP = "ime_bottom_lift_dp"
         private const val KEY_LIVE_STREAMING_PREVIEW = "live_streaming_preview_enabled"
+        private const val KEY_DISMISSED_XASR_UPGRADE_PROMPT = "dismissed_xasr_160ms_upgrade_prompt"
     }
 }

@@ -142,15 +142,19 @@ class PixelVoiceImeService : InputMethodService() {
                 val navBarOverlapDp by systemNavBarOverlapDp.collectAsState()
 
                 val activeLang = VoiceLanguageCatalog.findByTag(config.activeLanguageTag)
+                val xasrInstalled = packStates[VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN] is PackDownloadState.Installed
                 val offlineReady = packStates[activeLang.packId] is PackDownloadState.Installed ||
                     (activeLang.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN &&
                         packStates[VoiceLanguageCatalog.PACK_SENSEVOICE_CJK] is PackDownloadState.Installed)
+                val needsStreamingPackUpgrade =
+                    activeLang.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN && !xasrInstalled
 
                 ProvideUiLanguage(uiLanguage = config.uiLanguage) {
                     ImeKeyboardPanel(
                         state = state,
                         activeLanguage = activeLang,
                         isOfflinePackReady = offlineReady,
+                        needsStreamingPackUpgrade = needsStreamingPackUpgrade,
                         isGeminiReady = hasApiKey && config.geminiPolishEnabled,
                         targetTranslationCode = config.targetTranslationLang,
                         themeMode = config.appThemeMode,

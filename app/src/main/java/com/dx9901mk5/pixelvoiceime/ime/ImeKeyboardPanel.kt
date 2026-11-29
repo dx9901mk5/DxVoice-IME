@@ -65,6 +65,7 @@ fun ImeKeyboardPanel(
     state: VoiceSessionState,
     activeLanguage: VoiceLanguageItem,
     isOfflinePackReady: Boolean,
+    needsStreamingPackUpgrade: Boolean = false,
     isGeminiReady: Boolean,
     targetTranslationCode: String,
     themeMode: AppThemeMode = AppThemeMode.DYNAMIC_PIXEL,
@@ -154,30 +155,43 @@ fun ImeKeyboardPanel(
                             }
                         }
 
-                        if (!isOfflinePackReady) {
+                        if (!isOfflinePackReady || needsStreamingPackUpgrade) {
                             Spacer(Modifier.width(6.dp))
                             Surface(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
                                     .clickable(onClick = onOpenOfflineLanguages),
-                                color = MaterialTheme.colorScheme.primaryContainer,
+                                color = if (needsStreamingPackUpgrade && isOfflinePackReady) {
+                                    MaterialTheme.colorScheme.tertiaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                },
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    val pillContentColor = if (needsStreamingPackUpgrade && isOfflinePackReady) {
+                                        MaterialTheme.colorScheme.onTertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    }
                                     Icon(
                                         imageVector = Icons.Rounded.Download,
                                         contentDescription = null,
                                         modifier = Modifier.size(13.dp),
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                        tint = pillContentColor
                                     )
                                     Spacer(Modifier.width(3.dp))
                                     Text(
-                                        text = stringResource(R.string.ime_online_download_pack),
+                                        text = if (needsStreamingPackUpgrade && isOfflinePackReady) {
+                                            stringResource(R.string.ime_upgrade_160ms_pack)
+                                        } else {
+                                            stringResource(R.string.ime_online_download_pack)
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = pillContentColor,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )

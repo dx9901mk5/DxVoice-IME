@@ -148,6 +148,13 @@
     <string name="offline_delete_pack">Delete offline pack</string>
     <string name="offline_download_pack">Download offline pack (~%1$dMB)</string>
     <string name="offline_download_failed">Download failed: %1$s</string>
+    <string name="offline_xasr_prompt_title">Re-download Offline Pack (160ms Streaming)</string>
+    <string name="offline_xasr_prompt_body_upgrade">The default Chinese/English offline pack has been upgraded to \"X-ASR 160ms Streaming\" (128 MB, built-in punctuation) for Gboard-speed word-by-word live typing, followed by automatic accuracy refinement via OpenAI / Groq / Gemini / local models.\n\nPlease re-download the updated offline pack to enable the new engine!</string>
+    <string name="offline_xasr_prompt_body_fresh">The default offline pack now uses \"X-ASR 160ms Streaming\" (128 MB, built-in punctuation) for 0.16s live word-by-word typing plus post-utterance AI refinement.\n\nDownload it now for the fastest voice typing experience!</string>
+    <string name="offline_xasr_prompt_download_now">Download Now (128 MB)</string>
+    <string name="offline_xasr_prompt_later">Later</string>
+    <string name="offline_xasr_banner_title">⚡ Upgrade / Re-download: 160ms Streaming Pack (128 MB)</string>
+    <string name="offline_xasr_banner_btn">Download / Update 160ms Offline Pack</string>
 
     <!-- Models & Cloud Screen -->
     <string name="models_subtab_local">Dictionary &amp; Local LLM</string>
@@ -297,7 +304,7 @@
     <string name="about_release_notes">Release notes (%1$s):</string>
     <string name="credits_title">Open-Source Models, Libraries &amp; Credits</string>
     <string name="credits_intro">DxVoice-IME is built upon these outstanding open-source AI models and software projects:</string>
-    <string name="credits_body">[Open-Source Speech &amp; Language Models]\n• SenseVoice (FunAudioLLM / Alibaba): Multi-lingual offline ASR for ZH/YUE/EN/JA/KO (Apache-2.0)\n• OpenAI Whisper (Tiny / Base): Multi-lingual offline speech recognition (MIT)\n• CT-Transformer (FunASR / Alibaba): Offline punctuation restoration (MIT)\n• Qwen2.5-0.5B-Instruct (Alibaba Qwen / LiteRT Community): On-device fast small LLM for text polishing (Apache-2.0)\n\n[Open-Source Inference Engines &amp; Libraries]\n• Sherpa-ONNX (k2-fsa / Next-gen Kaldi): On-device ASR &amp; punctuation runtime (Apache-2.0)\n• Google MediaPipe Tasks GenAI (Google AI Edge): On-device LLM inference engine (Apache-2.0)\n• AndroidX / Jetpack Compose / Material 3 (Google): Modern adaptive UI toolkit (Apache-2.0)\n• OkHttp (Square) &amp; Apache Commons Compress: Networking &amp; model archive extraction (Apache-2.0)\n• Android ICU (Unicode) &amp; Google ML Kit: Full Chinese script conversion &amp; on-device translation</string>
+    <string name="credits_body">[Open-Source Speech &amp; Language Models]\n• X-ASR 160ms Streaming Zipformer2 (Sherpa-ONNX / k2-fsa): Ultra-low-latency ZH/EN streaming ASR with punctuation (Apache-2.0)\n• SenseVoice (FunAudioLLM / Alibaba): Multi-lingual offline ASR for ZH/YUE/EN/JA/KO (Apache-2.0)\n• OpenAI Whisper (Tiny / Base): Multi-lingual offline speech recognition (MIT)\n• CT-Transformer (FunASR / Alibaba): Offline punctuation restoration (MIT)\n• Qwen2.5-0.5B-Instruct (Alibaba Qwen / LiteRT Community): On-device fast small LLM for text polishing (Apache-2.0)\n\n[Open-Source Inference Engines &amp; Libraries]\n• Sherpa-ONNX (k2-fsa / Next-gen Kaldi): On-device ASR &amp; punctuation runtime (Apache-2.0)\n• Google MediaPipe Tasks GenAI (Google AI Edge): On-device LLM inference engine (Apache-2.0)\n• AndroidX / Jetpack Compose / Material 3 (Google): Modern adaptive UI toolkit (Apache-2.0)\n• OkHttp (Square) &amp; Apache Commons Compress: Networking &amp; model archive extraction (Apache-2.0)\n• Android ICU (Unicode) &amp; Google ML Kit: Full Chinese script conversion &amp; on-device translation</string>
     <string name="credits_special_thanks">Special Thanks: Co-development &amp; testing contributors — 曉東 (XiaoDong), Kimi!</string>
     <string name="credits_privacy_btn">View Privacy Policy ↗</string>
 
@@ -305,6 +312,7 @@
     <string name="ime_switch_lang">Switch Language</string>
     <string name="ime_offline_ready">Offline Ready</string>
     <string name="ime_online_download_pack">Online · Get Pack</string>
+    <string name="ime_upgrade_160ms_pack">Update 160ms Pack</string>
     <string name="ime_trans_prefix">Tr:%1$s</string>
     <string name="ime_lift_cd">Raise keyboard height</string>
     <string name="ime_settings_cd">IME Settings</string>

@@ -166,6 +166,8 @@ private fun PixelVoiceSettingsApp(
     onRequestedTabConsumed: () -> Unit = {}
 ) {
     val config by app.prefs.config.collectAsState()
+    val packStates by app.modelManager.packStates.collectAsState()
+    val appScope = rememberCoroutineScope()
     var selectedTab by remember { mutableIntStateOf(requestedTab ?: 0) }
     var companionTab by remember { mutableIntStateOf(2) }
     LaunchedEffect(requestedTab) {
@@ -179,6 +181,69 @@ private fun PixelVoiceSettingsApp(
     }
     var userSideBySideOverride by remember { mutableStateOf<Boolean?>(null) }
     var showLangMenu by remember { mutableStateOf(false) }
+
+    val xasrState = packStates[VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN] ?: PackDownloadState.NotInstalled
+    val hasLegacySenseVoice = packStates[VoiceLanguageCatalog.PACK_SENSEVOICE_CJK] is PackDownloadState.Installed
+    val activeLangItem = VoiceLanguageCatalog.findByTag(config.activeLanguageTag)
+    val shouldPromptXasrRedownload = !config.dismissedXasrUpgradePrompt &&
+        xasrState is PackDownloadState.NotInstalled &&
+        (activeLangItem.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN || hasLegacySenseVoice)
+
+    if (shouldPromptXasrRedownload) {
+        AlertDialog(
+            onDismissRequest = {
+                app.prefs.update { it.copy(dismissedXasrUpgradePrompt = true) }
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.offline_xasr_prompt_title),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(
+                        if (hasLegacySenseVoice) {
+                            R.string.offline_xasr_prompt_body_upgrade
+                        } else {
+                            R.string.offline_xasr_prompt_body_fresh
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        app.prefs.update { it.copy(dismissedXasrUpgradePrompt = true) }
+                        selectedTab = 1
+                        if (companionTab == 1) companionTab = 2
+                        app.localStreamingAsrEngine.release()
+                        app.localSherpaAsrEngine.release()
+                        val targetLang = if (activeLangItem.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN) {
+                            activeLangItem.bcp47
+                        } else {
+                            "zh-TW"
+                        }
+                        appScope.launch {
+                            app.modelManager.downloadLanguage(targetLang)
+                        }
+                    }
+                ) {
+                    Text(stringResource(R.string.offline_xasr_prompt_download_now))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        app.prefs.update { it.copy(dismissedXasrUpgradePrompt = true) }
+                    }
+                ) {
+                    Text(stringResource(R.string.offline_xasr_prompt_later))
+                }
+            }
+        )
+    }
 
     val navItems = remember {
         listOf(

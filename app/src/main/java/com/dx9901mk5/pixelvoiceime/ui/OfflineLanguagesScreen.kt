@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -118,6 +119,87 @@ fun OfflineLanguagesScreen(
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                }
+            }
+        }
+
+        item {
+            val xasrState = packStates[VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN] ?: PackDownloadState.NotInstalled
+            if (xasrState !is PackDownloadState.Installed) {
+                val hasLegacySenseVoice = packStates[VoiceLanguageCatalog.PACK_SENSEVOICE_CJK] is PackDownloadState.Installed
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                    ),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.offline_xasr_banner_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Text(
+                            text = stringResource(
+                                if (hasLegacySenseVoice) {
+                                    R.string.offline_xasr_prompt_body_upgrade
+                                } else {
+                                    R.string.offline_xasr_prompt_body_fresh
+                                }
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        when (xasrState) {
+                            is PackDownloadState.Downloading -> {
+                                LinearProgressIndicator(
+                                    progress = { xasrState.progress },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    text = "${(xasrState.progress * 100).toInt()}% • ${xasrState.statusLabel}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
+                            else -> {
+                                if (xasrState is PackDownloadState.Error) {
+                                    Text(
+                                        text = stringResource(R.string.offline_download_failed, xasrState.message),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                                Button(
+                                    onClick = {
+                                        prefs.update { it.copy(dismissedXasrUpgradePrompt = true) }
+                                        onBeforePackChange()
+                                        scope.launch {
+                                            val activeItem = VoiceLanguageCatalog.findByTag(config.activeLanguageTag)
+                                            val targetTag = if (activeItem.packId == VoiceLanguageCatalog.PACK_STREAMING_XASR_ZH_EN) {
+                                                activeItem.bcp47
+                                            } else {
+                                                "zh-TW"
+                                            }
+                                            modelManager.downloadLanguage(targetTag)
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.offline_xasr_banner_btn))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
