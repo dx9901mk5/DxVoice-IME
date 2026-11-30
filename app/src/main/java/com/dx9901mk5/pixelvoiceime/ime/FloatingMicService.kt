@@ -116,7 +116,8 @@ class FloatingMicService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!Settings.canDrawOverlays(this) ||
             !app.prefs.config.value.floatingBallEnabled ||
-            !app.entitlementManager.hasProAccess()
+            !app.entitlementManager.hasProAccess() ||
+            !PixelVoiceAccessibilityService.isEnabledInSystemSettings(this)
         ) {
             stopSelf()
             return START_NOT_STICKY
@@ -415,6 +416,7 @@ class FloatingMicService : Service() {
             if (!app.prefs.config.value.floatingBallEnabled) return
             if (!app.entitlementManager.hasProAccess()) return
             if (!Settings.canDrawOverlays(context)) return
+            if (!PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)) return
             start(context)
         }
 

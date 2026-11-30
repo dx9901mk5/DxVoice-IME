@@ -112,7 +112,10 @@ class SettingsActivity : ComponentActivity() {
         val app = application as PixelVoiceApp
         applyRequestedTab(intent)
 
-        if (app.prefs.config.value.floatingBallEnabled && Settings.canDrawOverlays(this)) {
+        if (app.prefs.config.value.floatingBallEnabled &&
+            Settings.canDrawOverlays(this) &&
+            PixelVoiceAccessibilityService.isEnabledInSystemSettings(this)
+        ) {
             FloatingMicService.start(this)
         }
 
@@ -566,6 +569,11 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                 canOverlay = Settings.canDrawOverlays(context)
                 accessibilityActive = PixelVoiceAccessibilityService.isRunning()
                 accessibilityEnabledInSettings = PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)
+                // 無障礙未開啟時，懸浮球一律關閉（避免出現無法正常運作的懸浮球）
+                if (!accessibilityEnabledInSettings && app.prefs.config.value.floatingBallEnabled) {
+                    app.prefs.update { it.copy(floatingBallEnabled = false) }
+                    FloatingMicService.stop(context)
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -1029,11 +1037,16 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                     } else {
                         stringResource(R.string.floating_enable_sub_need_perm)
                     },
-                    checked = config.floatingBallEnabled && app.entitlementManager.hasProAccess(),
+                    checked = config.floatingBallEnabled &&
+                        app.entitlementManager.hasProAccess() &&
+                        accessibilityEnabledInSettings,
                     onCheckedChange = { enabled ->
                         if (enabled && !app.entitlementManager.hasProAccess()) {
                             upgradeDialogFeature = ProFeature.FLOATING_BALL
                             showUpgradeDialog = true
+                        } else if (enabled && !PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)) {
+                            // 必須先開啟無障礙，懸浮球才會啟用
+                            openAccessibilitySettings()
                         } else if (enabled && !Settings.canDrawOverlays(context)) {
                             val intent = Intent(
                                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
