@@ -125,6 +125,11 @@
     <string name="floating_a11y_disabled">重要：启用“DxVoice-IME”无障碍辅助后，悬浮球会在键盘出现时才显示，且点击悬浮球会直接启动本输入法开始收音（不再弹出系统输入法菜单）。</string>
     <string name="floating_a11y_btn_restart">前往无障碍重新开关“DxVoice-IME”</string>
     <string name="floating_a11y_btn_enable">开启“DxVoice-IME”无障碍（点击直接切换必备）</string>
+    <string name="floating_a11y_notice_title">悬浮球需要无障碍</string>
+    <string name="floating_a11y_notice_body">悬浮球要靠“DxVoice-IME”无障碍服务才能检测键盘开关、一键切换输入法并自动切回原本的键盘。\n\n• 无障碍未开启时，悬浮球会自动关闭，避免出现无法运作的按钮。\n• 重新开启无障碍后，之前开着的悬浮球会自动开回。\n• 从未开启过悬浮球的用户，默认保持关闭，可随时在此栏手动开启。</string>
+    <string name="floating_a11y_notice_dont_show">不再自动显示</string>
+    <string name="floating_a11y_notice_ok">知道了</string>
+    <string name="floating_a11y_notice_show">悬浮球与无障碍说明</string>
     <string name="floating_enable_title">启用悬浮语音快捷球（Pro）</string>
     <string name="floating_enable_sub_ok">切换到其他键盘时自动显示，点击直接启动语音输入法</string>
     <string name="floating_enable_sub_need_perm">请先授予上层显示权限</string>

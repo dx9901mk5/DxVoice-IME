@@ -65,6 +65,10 @@ data class VoiceImeConfig(
     val floatingBallOuterY: Int = 420,
     val floatingBallInnerX: Int = 60,
     val floatingBallInnerY: Int = 520,
+    /** 懸浮球原本有開，但因無障礙關閉而被自動關掉；無障礙開回時據此自動開回。 */
+    val floatingBallAutoDisabled: Boolean = false,
+    /** 使用者勾選「不再自動顯示」懸浮球與無障礙說明。 */
+    val floatingA11yNoticeDismissed: Boolean = false,
     val backupDeviceName: String = Build.MODEL ?: "DxVoice-IME",
     val backupTreeUri: String = "",
     val uiLanguage: AppUiLanguage = AppUiLanguage.SYSTEM,
@@ -179,6 +183,8 @@ class VoiceImePrefs(context: Context) {
             floatingBallOuterY = prefs.getInt(KEY_FLOATING_OUTER_Y, 420),
             floatingBallInnerX = prefs.getInt(KEY_FLOATING_INNER_X, 60),
             floatingBallInnerY = prefs.getInt(KEY_FLOATING_INNER_Y, 520),
+            floatingBallAutoDisabled = prefs.getBoolean(KEY_FLOATING_AUTO_DISABLED, false),
+            floatingA11yNoticeDismissed = prefs.getBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, false),
             backupDeviceName = prefs.getString(KEY_BACKUP_DEVICE_NAME, Build.MODEL ?: "DxVoice-IME")
                 ?.ifBlank { Build.MODEL ?: "DxVoice-IME" } ?: "DxVoice-IME",
             backupTreeUri = prefs.getString(KEY_BACKUP_TREE_URI, "") ?: "",
@@ -228,6 +234,8 @@ class VoiceImePrefs(context: Context) {
             .putInt(KEY_FLOATING_OUTER_Y, updated.floatingBallOuterY)
             .putInt(KEY_FLOATING_INNER_X, updated.floatingBallInnerX)
             .putInt(KEY_FLOATING_INNER_Y, updated.floatingBallInnerY)
+            .putBoolean(KEY_FLOATING_AUTO_DISABLED, updated.floatingBallAutoDisabled)
+            .putBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, updated.floatingA11yNoticeDismissed)
             .putString(KEY_BACKUP_DEVICE_NAME, updated.backupDeviceName)
             .putString(KEY_BACKUP_TREE_URI, updated.backupTreeUri)
             .putString(KEY_UI_LANGUAGE, updated.uiLanguage.name)
@@ -285,6 +293,8 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_PREV_IME_LABEL = "previous_ime_label"
         private const val KEY_THEME_MODE = "app_theme_mode"
         private const val KEY_FLOATING_BALL_ENABLED = "floating_ball_enabled"
+        private const val KEY_FLOATING_AUTO_DISABLED = "floating_ball_auto_disabled"
+        private const val KEY_FLOATING_A11Y_NOTICE_DISMISSED = "floating_a11y_notice_dismissed"
         private const val KEY_FLOATING_BALL_ALPHA = "floating_ball_alpha"
         private const val KEY_FLOATING_OUTER_X = "floating_ball_outer_x"
         private const val KEY_FLOATING_OUTER_Y = "floating_ball_outer_y"

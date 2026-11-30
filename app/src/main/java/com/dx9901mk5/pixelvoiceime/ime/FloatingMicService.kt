@@ -424,6 +424,29 @@ class FloatingMicService : Service() {
             context.stopService(Intent(context, FloatingMicService::class.java))
         }
 
+        /**
+         * 無障礙未開啟時關閉懸浮球。只有「原本有開」的情況才記下自動關閉標記，
+         * 讓無障礙開回時能自動開回；從未開過懸浮球的使用者不受影響。
+         * @return 這次是否真的把懸浮球自動關掉
+         */
+        fun autoDisableForMissingA11y(context: Context): Boolean {
+            val app = context.applicationContext as? PixelVoiceApp ?: return false
+            if (!app.prefs.config.value.floatingBallEnabled) return false
+            app.prefs.update { it.copy(floatingBallEnabled = false, floatingBallAutoDisabled = true) }
+            stop(context)
+            return true
+        }
+
+        /** 無障礙開回時，若懸浮球先前是被自動關閉的，就自動開回。 */
+        fun restoreIfAutoDisabled(context: Context): Boolean {
+            val app = context.applicationContext as? PixelVoiceApp ?: return false
+            if (!app.prefs.config.value.floatingBallAutoDisabled) return false
+            if (!PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)) return false
+            app.prefs.update { it.copy(floatingBallEnabled = true, floatingBallAutoDisabled = false) }
+            ensureStarted(context)
+            return true
+        }
+
         fun notifyImeVisibility(context: Context, visible: Boolean) {
             val intent = Intent(ACTION_IME_VISIBILITY).apply {
                 setPackage(context.packageName)

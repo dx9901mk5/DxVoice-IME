@@ -125,6 +125,11 @@
     <string name="floating_a11y_disabled">重要：啟用「DxVoice-IME」無障礙輔助後，懸浮球會在鍵盤出現才顯示，且點擊懸浮球會直接啟動本輸入法開始收音（不再跳出系統輸入法選單）。</string>
     <string name="floating_a11y_btn_restart">前往無障礙重新開關「DxVoice-IME」</string>
     <string name="floating_a11y_btn_enable">開啟「DxVoice-IME」無障礙（點擊直接切換必備）</string>
+    <string name="floating_a11y_notice_title">懸浮球需要無障礙</string>
+    <string name="floating_a11y_notice_body">懸浮球要靠「DxVoice-IME」無障礙服務才能偵測鍵盤開關、一鍵切換輸入法並自動切回原本的鍵盤。\n\n• 無障礙未開啟時，懸浮球會自動關閉，避免出現無法運作的按鈕。\n• 重新開啟無障礙後，先前開著的懸浮球會自動開回。\n• 從未開啟過懸浮球的使用者，預設維持關閉，可隨時在此欄手動開啟。</string>
+    <string name="floating_a11y_notice_dont_show">不再自動顯示</string>
+    <string name="floating_a11y_notice_ok">知道了</string>
+    <string name="floating_a11y_notice_show">懸浮球與無障礙說明</string>
     <string name="floating_enable_title">啟用懸浮語音捷徑球（Pro）</string>
     <string name="floating_enable_sub_ok">切換到其他鍵盤時自動顯示，點擊直接啟動語音輸入法</string>
     <string name="floating_enable_sub_need_perm">請先授予上層顯示權限</string>

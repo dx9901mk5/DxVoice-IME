@@ -63,6 +63,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -501,6 +502,63 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
         showAccessibilityDisclosure = true
     }
 
+    // 懸浮球與無障礙的邏輯說明（自動跳出一次／可在懸浮球欄手動再次顯示）
+    var showFloatingA11yNotice by remember { mutableStateOf(false) }
+    var floatingNoticeAutoShown by remember { mutableStateOf(false) }
+
+    if (showFloatingA11yNotice) {
+        var dontShowAgain by remember { mutableStateOf(app.prefs.config.value.floatingA11yNoticeDismissed) }
+        val closeNotice: () -> Unit = {
+            showFloatingA11yNotice = false
+            if (dontShowAgain != app.prefs.config.value.floatingA11yNoticeDismissed) {
+                app.prefs.update { it.copy(floatingA11yNoticeDismissed = dontShowAgain) }
+            }
+        }
+        AlertDialog(
+            onDismissRequest = closeNotice,
+            title = { Text(stringResource(R.string.floating_a11y_notice_title), fontWeight = FontWeight.Bold) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.floating_a11y_notice_body),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = dontShowAgain, onCheckedChange = { dontShowAgain = it })
+                        Text(
+                            text = stringResource(R.string.floating_a11y_notice_dont_show),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                if (!accessibilityEnabledInSettings) {
+                    Button(onClick = {
+                        closeNotice()
+                        openAccessibilitySettings()
+                    }) {
+                        Text(stringResource(R.string.floating_a11y_btn_enable))
+                    }
+                } else {
+                    Button(onClick = closeNotice) {
+                        Text(stringResource(R.string.floating_a11y_notice_ok))
+                    }
+                }
+            },
+            dismissButton = {
+                if (!accessibilityEnabledInSettings) {
+                    TextButton(onClick = closeNotice) {
+                        Text(stringResource(R.string.floating_a11y_notice_ok))
+                    }
+                }
+            }
+        )
+    }
+
     if (showAccessibilityDisclosure) {
         AlertDialog(
             onDismissRequest = { showAccessibilityDisclosure = false },
@@ -569,10 +627,16 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                 canOverlay = Settings.canDrawOverlays(context)
                 accessibilityActive = PixelVoiceAccessibilityService.isRunning()
                 accessibilityEnabledInSettings = PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)
-                // 無障礙未開啟時，懸浮球一律關閉（避免出現無法正常運作的懸浮球）
-                if (!accessibilityEnabledInSettings && app.prefs.config.value.floatingBallEnabled) {
-                    app.prefs.update { it.copy(floatingBallEnabled = false) }
-                    FloatingMicService.stop(context)
+                // 無障礙未開啟 → 懸浮球自動關閉；無障礙開回 → 先前被自動關閉的懸浮球自動開回
+                if (!accessibilityEnabledInSettings) {
+                    FloatingMicService.autoDisableForMissingA11y(context)
+                    val cfg = app.prefs.config.value
+                    if (cfg.floatingBallAutoDisabled && !cfg.floatingA11yNoticeDismissed && !floatingNoticeAutoShown) {
+                        floatingNoticeAutoShown = true
+                        showFloatingA11yNotice = true
+                    }
+                } else if (FloatingMicService.restoreIfAutoDisabled(context)) {
+                    canOverlay = Settings.canDrawOverlays(context)
                 }
             }
         }
@@ -1029,6 +1093,9 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                         )
                     }
                 }
+                TextButton(onClick = { showFloatingA11yNotice = true }) {
+                    Text(stringResource(R.string.floating_a11y_notice_show))
+                }
 
                 SettingSwitchRow(
                     title = stringResource(R.string.floating_enable_title),
@@ -1045,8 +1112,9 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                             upgradeDialogFeature = ProFeature.FLOATING_BALL
                             showUpgradeDialog = true
                         } else if (enabled && !PixelVoiceAccessibilityService.isEnabledInSystemSettings(context)) {
-                            // 必須先開啟無障礙，懸浮球才會啟用
-                            openAccessibilitySettings()
+                            // 必須先開啟無障礙；記下意圖，無障礙開好後自動開啟懸浮球
+                            app.prefs.update { it.copy(floatingBallAutoDisabled = true) }
+                            showFloatingA11yNotice = true
                         } else if (enabled && !Settings.canDrawOverlays(context)) {
                             val intent = Intent(
                                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -1054,7 +1122,7 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                             )
                             activityContext.startActivity(intent)
                         } else {
-                            app.prefs.update { it.copy(floatingBallEnabled = enabled) }
+                            app.prefs.update { it.copy(floatingBallEnabled = enabled, floatingBallAutoDisabled = false) }
                             if (enabled) {
                                 FloatingMicService.start(context)
                                 if (!PixelVoiceAccessibilityService.isRunning()) {

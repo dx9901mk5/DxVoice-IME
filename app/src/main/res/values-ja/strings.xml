@@ -125,6 +125,11 @@
     <string name="floating_a11y_disabled">重要：「DxVoice-IME」のユーザー補助を有効にすると、キーボード表示時のみ球が出現し、タップで直接音声入力へ切り替わります。</string>
     <string name="floating_a11y_btn_restart">ユーザー補助で「DxVoice-IME」を再オン</string>
     <string name="floating_a11y_btn_enable">「DxVoice-IME」のユーザー補助を有効化（ワンタップ必須）</string>
+    <string name="floating_a11y_notice_title">フローティングボールにはユーザー補助が必要です</string>
+    <string name="floating_a11y_notice_body">フローティングボールは「DxVoice-IME」のユーザー補助サービスを使って、キーボードの表示検出、ワンタップでの入力方法切り替え、元のキーボードへの復帰を行います。\n\n• ユーザー補助がオフの間は、動作しないボタンが表示されないようフローティングボールを自動でオフにします。\n• ユーザー補助をオンに戻すと、以前オンだったフローティングボールも自動でオンに戻ります。\n• フローティングボールを一度もオンにしていない場合は既定でオフのままです。この欄からいつでもオンにできます。</string>
+    <string name="floating_a11y_notice_dont_show">今後は自動で表示しない</string>
+    <string name="floating_a11y_notice_ok">OK</string>
+    <string name="floating_a11y_notice_show">フローティングボールとユーザー補助について</string>
     <string name="floating_enable_title">フローティング音声球を有効にする（Pro）</string>
     <string name="floating_enable_sub_ok">他のキーボード表示時に自動出現、タップで音声入力起動</string>
     <string name="floating_enable_sub_need_perm">先にオーバーレイ権限を許可してください</string>

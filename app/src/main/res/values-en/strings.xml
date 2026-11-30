@@ -125,6 +125,11 @@
     <string name="floating_a11y_disabled">Important: Enable \"DxVoice-IME\" Accessibility so the floating ball follows your keyboard and switches directly to voice input without showing the system IME picker.</string>
     <string name="floating_a11y_btn_restart">Re-toggle \"DxVoice-IME\" in Accessibility</string>
     <string name="floating_a11y_btn_enable">Enable \"DxVoice-IME\" Accessibility (Required for 1-tap)</string>
+    <string name="floating_a11y_notice_title">Floating ball needs Accessibility</string>
+    <string name="floating_a11y_notice_body">The floating ball relies on the \"DxVoice-IME\" Accessibility service to detect the keyboard, switch input methods in one tap, and return to your previous keyboard.\n\n• While Accessibility is off, the floating ball turns off automatically so it never shows a button that cannot work.\n• When you turn Accessibility back on, a floating ball that was on before turns back on automatically.\n• If you have never turned on the floating ball, it stays off by default; you can turn it on here at any time.</string>
+    <string name="floating_a11y_notice_dont_show">Don\'t show automatically again</string>
+    <string name="floating_a11y_notice_ok">Got it</string>
+    <string name="floating_a11y_notice_show">About the floating ball and Accessibility</string>
     <string name="floating_enable_title">Enable Floating Voice Ball (Pro)</string>
     <string name="floating_enable_sub_ok">Auto-shows over other keyboards; tap to launch voice input</string>
     <string name="floating_enable_sub_need_perm">Please grant overlay permission first</string>

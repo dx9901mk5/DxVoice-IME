@@ -43,6 +43,7 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        FloatingMicService.restoreIfAutoDisabled(this)
         FloatingMicService.ensureStarted(this)
         updateKeyboardVisibility()
     }
@@ -66,6 +67,10 @@ class PixelVoiceAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         cleanupInstance()
+        // 使用者在系統設定關掉無障礙時，懸浮球跟著自動關閉（開回時再自動開回）
+        if (!isEnabledInSystemSettings(this)) {
+            FloatingMicService.autoDisableForMissingA11y(this)
+        }
         return super.onUnbind(intent)
     }
 
