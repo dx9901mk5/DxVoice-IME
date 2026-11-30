@@ -380,7 +380,9 @@ class AndroidSpeechEngine(
                 }
 
                 cancelFinishTimer()
-                val continuationWindowMs = (silenceTimeoutMs / 3L).coerceIn(700L, 1200L)
+                // Short continuation window: text is already visible as composing text, so finalize quickly
+                // (was 700–1200 ms, which made output feel much slower than Gboard).
+                val continuationWindowMs = (silenceTimeoutMs / 4L).coerceIn(350L, 650L)
                 val timer = Runnable {
                     if (sessionActive) {
                         flushAccumulated(callbacks)
@@ -455,10 +457,7 @@ class AndroidSpeechEngine(
                 )
             }
             val srSilenceMs = silenceTimeoutMs.coerceIn(1000L, 1800L)
-            putExtra(
-                RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS,
-                3000L
-            )
+            // No EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS: forcing a 3 s minimum delayed every short phrase.
             putExtra(
                 RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
                 srSilenceMs

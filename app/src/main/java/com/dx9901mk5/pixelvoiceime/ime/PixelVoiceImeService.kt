@@ -816,6 +816,9 @@ class PixelVoiceImeService : InputMethodService() {
         val config = app.prefs.config.value
         val hasApiKey = app.apiKeyStore.hasApiKey.value
 
+        // 先出字、後補標點：AI 修潤要花時間時，先把辨識文字送出，修潤完成再替換（翻譯模式除外）
+        val canQuickCommit = config.targetTranslationLang.isBlank()
+
         activePolishJob = serviceScope.launch {
             if (config.geminiPolishEnabled && hasApiKey) {
                 sessionState.value = VoiceSessionState.Polishing(
@@ -828,6 +831,7 @@ class PixelVoiceImeService : InputMethodService() {
                 val afterCursor = if (config.includeSurroundingContext) {
                     currentInputConnection?.getTextAfterCursor(40, 0)?.toString().orEmpty()
                 } else ""
+                val quick = if (canQuickCommit) quickCommitRaw(cleanRaw) else null
 
                 val result = app.geminiPolisher.polishTranscript(
                     rawText = cleanRaw,
@@ -856,9 +860,11 @@ class PixelVoiceImeService : InputMethodService() {
                 commitAndMaybeReturn(
                     rawText = cleanRaw,
                     finalText = finalText,
-                    wasAiPolished = result is GeminiResult.Success
+                    wasAiPolished = result is GeminiResult.Success,
+                    quickCommit = quick
                 )
             } else {
+                var quick: QuickCommit? = null
                 val localLlmOut = if (config.localLlmEnabled &&
                     app.entitlementManager.hasProAccess() &&
                     app.localLlmPolisher.isModelDownloaded()
@@ -867,6 +873,7 @@ class PixelVoiceImeService : InputMethodService() {
                         rawText = cleanRaw,
                         statusText = "本地 Qwen2.5 0.5B 極速修潤中…"
                     )
+                    if (canQuickCommit) quick = quickCommitRaw(cleanRaw)
                     app.localLlmPolisher.polish(
                         rawText = cleanRaw,
                         languageTag = config.activeLanguageTag,
@@ -890,7 +897,8 @@ class PixelVoiceImeService : InputMethodService() {
                 commitAndMaybeReturn(
                     rawText = cleanRaw,
                     finalText = finalText,
-                    wasAiPolished = localLlmOut != null
+                    wasAiPolished = localLlmOut != null,
+                    quickCommit = quick
                 )
             }
         }
@@ -1334,12 +1342,74 @@ class PixelVoiceImeService : InputMethodService() {
         }
     }
 
+    /** 先送出的原始文字（先出字、後補標點）。 */
+    private data class QuickCommit(val text: String, val prefixBefore: String)
+
+    /**
+     * 立即把辨識結果（含本機繁體轉換、詞庫替換與句尾標點）送進輸入框，讓文字和 Gboard 一樣快出現；
+     * AI 修潤在背景完成後再由 [commitAndMaybeReturn] 安全替換。
+     */
+    private fun quickCommitRaw(rawText: String): QuickCommit? {
+        val ic = currentInputConnection ?: return null
+        checkPendingUserCorrection()
+        val text = buildOutputText(rawText)
+        if (text.isBlank()) return null
+        val prefix = ic.getTextBeforeCursor(24, 0)?.toString().orEmpty()
+        ic.commitText(text, 1)
+        return QuickCommit(text = text, prefixBefore = prefix)
+    }
+
+    private fun buildOutputText(finalText: String): String {
+        val config = app.prefs.config.value
+        val convertedText = if (
+            config.targetTranslationLang.isBlank() &&
+            !config.activeLanguageTag.startsWith("zh-CN", ignoreCase = true) &&
+            (config.activeLanguageTag.startsWith("zh", ignoreCase = true) ||
+                config.activeLanguageTag.startsWith("yue", ignoreCase = true))
+        ) {
+            LocalTextPolisher.toTraditionalTaiwan(finalText, applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled)
+        } else {
+            finalText
+        }
+        val replacedText = app.customDictionaryStore.applyReplacements(convertedText)
+        return if (config.autoPunctuation) {
+            app.geminiPolisher.ensureEndingPunctuation(
+                replacedText,
+                config.targetTranslationLang.ifBlank { config.activeLanguageTag }
+            )
+        } else {
+            replacedText
+        }
+    }
+
+    /**
+     * 以修潤結果替換先前快速送出的文字；只有游標前仍是剛送出的那段字才替換，
+     * 避免使用者已接著打字或移動游標時改到別的內容。
+     * @return 輸入框中最後留下的文字
+     */
+    private fun replaceQuickCommit(quick: QuickCommit, outputText: String): String {
+        if (outputText == quick.text) return quick.text
+        val ic = currentInputConnection ?: return quick.text
+        val before = ic.getTextBeforeCursor(quick.text.length, 0)?.toString()
+        val selected = ic.getSelectedText(0)
+        if (before != quick.text || !selected.isNullOrEmpty()) {
+            Log.i("DxVoiceDiag", "quick commit kept: text around cursor changed before polish finished")
+            return quick.text
+        }
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(quick.text.length, 0)
+        ic.commitText(outputText, 1)
+        ic.endBatchEdit()
+        return outputText
+    }
+
     private fun commitAndMaybeReturn(
         rawText: String,
         finalText: String,
-        wasAiPolished: Boolean
+        wasAiPolished: Boolean,
+        quickCommit: QuickCommit? = null
     ) {
-        checkPendingUserCorrection()
+        if (quickCommit == null) checkPendingUserCorrection()
         val config = app.prefs.config.value
         val convertedText = if (
             config.targetTranslationLang.isBlank() &&
@@ -1353,7 +1423,7 @@ class PixelVoiceImeService : InputMethodService() {
         }
         val replacedText = app.customDictionaryStore.applyReplacements(convertedText)
         // Every polish path (Gemini / Qwen / custom LLM / local rules) must end with 。？！ when auto punctuation is on
-        val outputText = if (config.autoPunctuation) {
+        val polishedOutput = if (config.autoPunctuation) {
             app.geminiPolisher.ensureEndingPunctuation(
                 replacedText,
                 config.targetTranslationLang.ifBlank { config.activeLanguageTag }
@@ -1362,8 +1432,14 @@ class PixelVoiceImeService : InputMethodService() {
             replacedText
         }
 
-        lastCommittedPrefix = currentInputConnection?.getTextBeforeCursor(24, 0)?.toString().orEmpty()
-        currentInputConnection?.commitText(outputText, 1)
+        val outputText = if (quickCommit != null) {
+            lastCommittedPrefix = quickCommit.prefixBefore
+            replaceQuickCommit(quickCommit, polishedOutput)
+        } else {
+            lastCommittedPrefix = currentInputConnection?.getTextBeforeCursor(24, 0)?.toString().orEmpty()
+            currentInputConnection?.commitText(polishedOutput, 1)
+            polishedOutput
+        }
         lastCommittedLength = outputText.length
         lastRawTranscript = rawText
         lastCommittedOutput = outputText
