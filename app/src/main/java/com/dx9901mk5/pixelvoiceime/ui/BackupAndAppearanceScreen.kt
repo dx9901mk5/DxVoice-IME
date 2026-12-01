@@ -110,37 +110,6 @@ fun BackupAndAppearanceScreen(app: PixelVoiceApp) {
         }
     }
 
-    // 常用詞庫單獨匯出／匯入（系統檔案選擇器可直接選 Google 雲端硬碟）
-    var wordsStatus by remember { mutableStateOf<String?>(null) }
-
-    val exportWordsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri != null) {
-            val json = app.customDictionaryStore.exportCommonWordsJson()
-            wordsStatus = BackupManager.writeBackupToDocumentUri(context, uri, json).fold(
-                onSuccess = { context.getString(R.string.words_export_ok) },
-                onFailure = { e -> context.getString(R.string.backup_status_export_fail, e.localizedMessage ?: "") }
-            )
-        }
-    }
-
-    val importWordsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            wordsStatus = runCatching {
-                val raw = context.contentResolver.openInputStream(uri)?.use {
-                    it.bufferedReader(Charsets.UTF_8).readText()
-                } ?: error("無法讀取檔案")
-                app.customDictionaryStore.importCommonWordsJson(raw)
-            }.fold(
-                onSuccess = { (words, rules) -> context.getString(R.string.words_import_ok, words, rules) },
-                onFailure = { e -> context.getString(R.string.words_import_fail, e.localizedMessage ?: "") }
-            )
-        }
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -251,59 +220,6 @@ fun BackupAndAppearanceScreen(app: PixelVoiceApp) {
                 if (!backupStatus.isNullOrBlank()) {
                     Text(
                         text = backupStatus!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-
-        // Common words (shareable) Card
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = stringResource(R.string.words_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(R.string.words_desc, dictState.customWords.size, dictState.replacements.size),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            if (!hasProAccess) {
-                                showUpgradeDialog = true
-                            } else {
-                                exportWordsLauncher.launch("DxVoice-common-words.json")
-                            }
-                        }
-                    ) {
-                        Text(stringResource(R.string.words_export_btn))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            if (!hasProAccess) {
-                                showUpgradeDialog = true
-                            } else {
-                                importWordsLauncher.launch(arrayOf("application/json", "*/*"))
-                            }
-                        }
-                    ) {
-                        Text(stringResource(R.string.words_import_btn))
-                    }
-                }
-                if (!wordsStatus.isNullOrBlank()) {
-                    Text(
-                        text = wordsStatus!!,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )

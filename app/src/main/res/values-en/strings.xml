@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">Backup &amp; Restore (Dictionary · Local / Google Drive)</string>
-    <string name="backup_desc">Includes all IME settings, floating ball screen positions, and custom dictionary (%1$d words, %2$d replacements, %3$d learned phrases).</string>
+    <string name="backup_desc">Includes all IME settings, floating ball screen positions, and custom dictionary (%1$d words, %2$d replacements, %3$d learned phrases). One backup file holds all of this; choose Drive as the location to back up to Google Drive. Restoring merges the dictionary without overwriting existing words. Your common words (custom words and replacement rules) are in this same file.</string>
     <string name="backup_device_label">Device Name (backup filename prefix)</string>
     <string name="backup_preview">Filename preview: %1$s</string>
     <string name="backup_saved_path">Saved folder: %1$s</string>
@@ -371,13 +371,6 @@
     <string name="vp_btn_reset">Reset All</string>
     <string name="vp_enroll_step_ok">✓ Prompt %1$d saved! Please continue to the next prompt.</string>
     <string name="vp_enroll_all_done">🎉 All 3 voiceprint samples saved! Personal Voiceprint Lock is now enabled.</string>
-    <string name="words_title">Export / import common words</string>
-    <string name="words_desc">Includes %1$d custom words and %2$d manual replacement rules (including learned phrases you confirmed). App settings and unconfirmed learning records are not included, so the file is safe to share. Choose Drive in the file picker to use Google Drive. Importing only merges and never overwrites your entries.</string>
-    <string name="words_export_btn">Export common words</string>
-    <string name="words_import_btn">Import common words</string>
-    <string name="words_export_ok">Common words exported</string>
-    <string name="words_import_ok">Imported %1$d new words and %2$d new rules</string>
-    <string name="words_import_fail">Import failed: %1$s</string>
     <string name="voiceprint_streaming_note">Note: with the voiceprint lock on, text does not appear while you speak. It is inserted all at once after your voice is verified.</string>
     <string name="model_limits_title">When each feature applies</string>
     <string name="model_limits_body">• Live text: needs live preview on; disabled while the voiceprint lock is on.\n• Mixed Chinese/English: best with the 160ms Chinese/English streaming pack; system recognition depends on your phone.\n• Auto punctuation: on by default, no polish model needed.\n• Gemini / local Qwen / custom model polishing and translation: off after this update; turn on if needed.\n• Custom words as recognition hints: needs the dictionary-as-reference switch and on-device system recognition on Android 13+; not used with the 160ms streaming pack (replacement rules always apply).\n• Auto-correct to your words: works with every engine (Chinese needs Android 10+).</string>

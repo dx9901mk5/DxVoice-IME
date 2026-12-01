@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">バックアップと復元（辞書含む・端末 / Google ドライブ）</string>
-    <string name="backup_desc">全入力設定、フローティング球座標、カスタム辞書（単語 %1$d 件・置換 %2$d 件・学習 %3$d 件）をまとめて保存します。</string>
+    <string name="backup_desc">全入力設定、フローティング球座標、カスタム辞書（単語 %1$d 件・置換 %2$d 件・学習 %3$d 件）をまとめて保存します。上記すべてが 1 つのバックアップファイルに入ります。保存先で「ドライブ」を選ぶと Google ドライブに保存できます。復元時、辞書は統合され既存の単語は上書きされません。よく使う単語（登録単語・置換ルール）も同じファイルに含まれます。</string>
     <string name="backup_device_label">端末名（バックアップファイル名先頭）</string>
     <string name="backup_preview">ファイル名プレビュー：%1$s</string>
     <string name="backup_saved_path">記憶済みフォルダ：%1$s</string>
@@ -371,13 +371,6 @@
     <string name="vp_btn_reset">やり直す</string>
     <string name="vp_enroll_step_ok">✓ 第 %1$d 文の録音完了！次の文へ進んでください。</string>
     <string name="vp_enroll_all_done">🎉 3 文すべての声紋登録が完了し、個人声紋ロックを有効にしました！</string>
-    <string name="words_title">よく使う単語の書き出し／読み込み</string>
-    <string name="words_desc">ユーザー辞書の単語 %1$d 件と手動の置換ルール %2$d 件（確認して追加した学習フレーズを含む）が対象です。アプリ設定や未確認の学習記録は含まないため、他の人と共有できます。ファイル選択画面で「ドライブ」を選ぶと Google ドライブを使えます。読み込みは追加のみで、既存の内容は上書きしません。</string>
-    <string name="words_export_btn">単語を書き出す</string>
-    <string name="words_import_btn">単語を読み込む</string>
-    <string name="words_export_ok">よく使う単語を書き出しました</string>
-    <string name="words_import_ok">読み込み完了：単語 %1$d 件、ルール %2$d 件を追加</string>
-    <string name="words_import_fail">読み込みに失敗しました：%1$s</string>
     <string name="voiceprint_streaming_note">注意：声紋ロックをオンにすると話しながらの表示は行われず、声紋の確認後にまとめて入力されます。</string>
     <string name="model_limits_title">各機能が有効になる条件</string>
     <string name="model_limits_body">• 話しながら表示：ライブプレビューがオンのとき。声紋ロック中は無効。\n• 中国語・英語の混在：160ms 中英ストリーミングパックが最適。システム認識は端末に依存します。\n• 自動句読点：既定でオン。整形モデルは不要です。\n• Gemini／ローカル Qwen／カスタムモデルの整形と翻訳：今回の更新後はオフ。必要に応じてオンにしてください。\n• 登録単語を認識ヒントに使用：「辞書を参考にする」がオンで、Android 13 以上の端末内システム認識が必要。160ms ストリーミングパック使用時は対象外（置換ルールは常に有効）。\n• 単語の同音自動置換：すべての認識エンジンで有効（中国語は Android 10 以上）。</string>
