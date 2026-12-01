@@ -379,9 +379,12 @@
     <string name="words_import_ok">Imported %1$d new words and %2$d new rules</string>
     <string name="words_import_fail">Import failed: %1$s</string>
     <string name="contacts_hint_title">Contact name recognition</string>
-    <string name="contacts_hint_sub">Helps voice recognition get your contacts\' names right. Requires Android 13+ and on-device system recognition (not used with the 160ms streaming pack).</string>
+    <string name="contacts_hint_sub">Helps recognize your contacts\' names. Requires Android 13+; when on, the phone\'s on-device system recognizer is used instead of the 160ms streaming pack.</string>
     <string name="contacts_disclosure_title">Read contact names</string>
     <string name="contacts_disclosure_body">When enabled, DxVoice-IME reads the display names of your contacts (no phone numbers, emails or other fields) and uses them as hints for on-device speech recognition so names are recognized correctly.\n\nNames are kept in memory only. They are never saved, included in backups or exports, or sent to the developer or any cloud service. You can turn this off at any time.</string>
     <string name="contacts_disclosure_agree">Agree and continue</string>
     <string name="contacts_hint_denied">Contacts permission was not granted. You can enable it in the system app permission settings.</string>
+    <string name="voiceprint_streaming_note">Note: with the voiceprint lock on, text does not appear while you speak. It is inserted all at once after your voice is verified.</string>
+    <string name="model_limits_title">When each feature applies</string>
+    <string name="model_limits_body">• Live text: needs live preview on; disabled while the voiceprint lock is on.\n• Mixed Chinese/English: best with the 160ms Chinese/English streaming pack; system recognition depends on your phone.\n• Contact names: Android 13+ with on-device recognition; switches to system recognition. Not applied with voiceprint lock, Gemini audio or a custom speech endpoint.\n• Auto punctuation: on by default, no polish model needed.\n• Gemini / local Qwen / custom model polishing and translation: off after this update; turn on if needed.</string>
 </resources>

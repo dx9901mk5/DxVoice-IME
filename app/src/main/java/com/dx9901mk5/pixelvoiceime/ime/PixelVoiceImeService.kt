@@ -355,7 +355,13 @@ class PixelVoiceImeService : InputMethodService() {
         // live typing across all modes (pure offline, Gemini Fast-Text, Gemini Audio, OpenAI/Groq, Qwen2.5).
         // Otherwise prefer Android's SpeechRecognizer (upgraded to Android 12+ OnDeviceSpeechRecognizer),
         // falling back to local SenseVoice/Whisper if on a broken CN OEM recognizer.
-        val useStreamingXasrMode = streamingXasrReady
+        // 聯絡人姓名提示只有系統裝置端辨識器支援（Android 13+），開啟時改走系統辨識而非 160ms 串流。
+        val preferContactHints = config.contactNameHintsEnabled &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContactNameProvider.hasPermission(this) &&
+            android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this) &&
+            !useCustomOpenAiMode && !useGeminiAudioMode && !voiceprintLockActive
+        val useStreamingXasrMode = streamingXasrReady && !preferContactHints
         val preferSystemSpeechAsr = !useStreamingXasrMode &&
             speechEngine.isAvailable() &&
             !voiceprintLockActive &&

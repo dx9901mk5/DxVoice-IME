@@ -105,6 +105,37 @@ class VoiceImePrefs(context: Context) {
     private val _config = MutableStateFlow(load())
     val config: StateFlow<VoiceImeConfig> = _config.asStateFlow()
 
+    init {
+        resetModelSettingsOnceForV3435()
+    }
+
+    /**
+     * v3.4.35 第一次啟動：模型類功能（雲端／本地修潤、翻譯、聲紋鎖、聯絡人提示）一律關閉並回到預設值，
+     * 保留自動標點。API Key、端點網址、詞庫與已下載的語音包不受影響。
+     */
+    private fun resetModelSettingsOnceForV3435() {
+        if (prefs.getBoolean(KEY_RESET_MODELS_3435, false)) return
+        val defaults = VoiceImeConfig()
+        update {
+            it.copy(
+                geminiPolishEnabled = false,
+                polishMode = defaults.polishMode,
+                localLlmEnabled = false,
+                customLlmEnabled = false,
+                targetTranslationLang = "",
+                autoPunctuation = true,
+                removeFillerWords = defaults.removeFillerWords,
+                includeSurroundingContext = defaults.includeSurroundingContext,
+                localTaiwanTypoFixEnabled = defaults.localTaiwanTypoFixEnabled,
+                liveStreamingPreviewEnabled = defaults.liveStreamingPreviewEnabled,
+                voiceprintLockEnabled = false,
+                voiceprintThreshold = defaults.voiceprintThreshold,
+                contactNameHintsEnabled = false
+            )
+        }
+        prefs.edit().putBoolean(KEY_RESET_MODELS_3435, true).apply()
+    }
+
     private fun load(): VoiceImeConfig {
         val modeName = prefs.getString(KEY_POLISH_MODE, PolishMode.FAST_TEXT.name)
         val polishMode = runCatching { PolishMode.valueOf(modeName ?: "") }
@@ -300,6 +331,7 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_FLOATING_AUTO_DISABLED = "floating_ball_auto_disabled"
         private const val KEY_FLOATING_A11Y_NOTICE_DISMISSED = "floating_a11y_notice_dismissed"
         private const val KEY_CONTACT_NAME_HINTS = "contact_name_hints_enabled"
+        private const val KEY_RESET_MODELS_3435 = "reset_model_settings_3435"
         private const val KEY_FLOATING_BALL_ALPHA = "floating_ball_alpha"
         private const val KEY_FLOATING_OUTER_X = "floating_ball_outer_x"
         private const val KEY_FLOATING_OUTER_Y = "floating_ball_outer_y"

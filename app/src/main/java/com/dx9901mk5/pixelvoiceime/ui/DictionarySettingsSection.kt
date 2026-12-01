@@ -43,7 +43,7 @@ import com.dx9901mk5.pixelvoiceime.data.CustomDictionaryStore
 
 /** 聯絡人姓名辨識提示：先顯示揭露說明，使用者同意後才要求 READ_CONTACTS。 */
 @Composable
-private fun ContactHintsCard() {
+fun ContactHintsCard() {
     val context = LocalContext.current
     val app = context.applicationContext as PixelVoiceApp
     val config by app.prefs.config.collectAsState()
@@ -119,6 +119,24 @@ private fun ContactHintsCard() {
     }
 }
 
+/** 各模型／功能的生效條件說明。 */
+@Composable
+fun ModelLimitsCard() {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.model_limits_title), fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.model_limits_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DictionarySettingsSection(
@@ -130,8 +148,6 @@ fun DictionarySettingsSection(
     var repToInput by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        ContactHintsCard()
-
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))

@@ -1012,6 +1012,11 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
                             }
                         }
 
+                        Text(
+                            text = stringResource(R.string.voiceprint_streaming_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         SettingSwitchRow(
                             title = stringResource(R.string.vp_lock_switch_title),
                             subtitle = if (isEnrolled) {

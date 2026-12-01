@@ -379,9 +379,12 @@
     <string name="words_import_ok">読み込み完了：単語 %1$d 件、ルール %2$d 件を追加</string>
     <string name="words_import_fail">読み込みに失敗しました：%1$s</string>
     <string name="contacts_hint_title">連絡先の名前を認識</string>
-    <string name="contacts_hint_sub">連絡先の名前を音声認識で正しく認識しやすくします。Android 13 以上と端末内のシステム認識が必要です（160ms ストリーミングパック使用時は対象外）。</string>
+    <string name="contacts_hint_sub">連絡先の名前を認識しやすくします。Android 13 以上が必要で、オンの間は 160ms ストリーミングパックではなく端末内のシステム認識を使います。</string>
     <string name="contacts_disclosure_title">連絡先の名前を読み取る</string>
     <string name="contacts_disclosure_body">有効にすると、DxVoice-IME は連絡先の「表示名」のみ（電話番号やメールなどは読みません）を読み取り、端末内の音声認識のヒントとして使います。\n\n名前はメモリ内にのみ保持し、保存、バックアップや書き出しへの追加、開発者やクラウドへの送信は行いません。いつでもオフにできます。</string>
     <string name="contacts_disclosure_agree">同意して続行</string>
     <string name="contacts_hint_denied">連絡先の権限がありません。システムのアプリ権限設定から有効にできます。</string>
+    <string name="voiceprint_streaming_note">注意：声紋ロックをオンにすると話しながらの表示は行われず、声紋の確認後にまとめて入力されます。</string>
+    <string name="model_limits_title">各機能が有効になる条件</string>
+    <string name="model_limits_body">• 話しながら表示：ライブプレビューがオンのとき。声紋ロック中は無効。\n• 中国語・英語の混在：160ms 中英ストリーミングパックが最適。システム認識は端末に依存します。\n• 連絡先の名前：Android 13 以上かつ端末内認識が必要で、システム認識に切り替わります。声紋ロック、Gemini 音声、カスタム端点では無効。\n• 自動句読点：既定でオン。整形モデルは不要です。\n• Gemini／ローカル Qwen／カスタムモデルの整形と翻訳：今回の更新後はオフ。必要に応じてオンにしてください。</string>
 </resources>

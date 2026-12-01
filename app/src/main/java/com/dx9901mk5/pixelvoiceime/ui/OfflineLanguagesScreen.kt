@@ -310,7 +310,30 @@ private fun LanguageRowCard(
                 }
 
                 when (state) {
-                    is PackDownloadState.Installed -> {
+                    is PackDownloadState.Installed -> Unit
+
+                    is PackDownloadState.Downloading -> {
+                        Text(
+                            text = "${(state.progress * 100).toInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    is PackDownloadState.Error,
+                    PackDownloadState.NotInstalled -> {
+                        FilledTonalIconButton(onClick = onDownload) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = stringResource(R.string.offline_download_pack, packSizeMb)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state is PackDownloadState.Installed) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
@@ -339,25 +362,6 @@ private fun LanguageRowCard(
                                 )
                             }
                         }
-                    }
-
-                    is PackDownloadState.Downloading -> {
-                        Text(
-                            text = "${(state.progress * 100).toInt()}%",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    is PackDownloadState.Error,
-                    PackDownloadState.NotInstalled -> {
-                        FilledTonalIconButton(onClick = onDownload) {
-                            Icon(
-                                imageVector = Icons.Rounded.Download,
-                                contentDescription = stringResource(R.string.offline_download_pack, packSizeMb)
-                            )
-                        }
-                    }
                 }
             }
 
