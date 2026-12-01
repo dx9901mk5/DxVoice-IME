@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">Backup &amp; Restore (Dictionary · Local / Google Drive)</string>
-    <string name="backup_desc">Includes all IME settings, floating ball screen positions, and custom dictionary (%1$d words, %2$d replacements, %3$d learned phrases). One backup file holds all of this; choose Drive as the location to back up to Google Drive. Restoring merges the dictionary without overwriting existing words. Your common words (custom words and replacement rules) are in this same file.</string>
+    <string name="backup_desc">The backup includes all IME settings, floating ball positions, and your entire dictionary: %1$d custom words, %2$d manual replacement rules and %3$d learned phrases, all saved together in one file. Choose Drive as the location to back up to Google Drive. Restoring merges the dictionary without overwriting existing words.</string>
     <string name="backup_device_label">Device Name (backup filename prefix)</string>
     <string name="backup_preview">Filename preview: %1$s</string>
     <string name="backup_saved_path">Saved folder: %1$s</string>

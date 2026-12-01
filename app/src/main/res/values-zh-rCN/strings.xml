@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">备份与还原（含自定义词库・本地 / Google 云端硬盘）</string>
-    <string name="backup_desc">备份内容包含所有输入法设置、悬浮球内／外屏坐标，以及自定义词库（专有名词 %1$d 条、替换规则 %2$d 条、习惯用语 %3$d 条）。同一个备份文件包含以上全部内容；保存位置选“云端硬盘”即可备份到 Google 云端硬盘。还原时词库采用合并、不覆盖原有词汇。常用词汇（自定义词汇、替换规则）也在这个文件里。</string>
+    <string name="backup_desc">备份内容包含所有输入法设置、悬浮球内／外屏坐标，以及词库的全部内容：自定义词汇 %1$d 个、手动设置的强制替换规则 %2$d 条、自动学习的习惯用语 %3$d 条，会一起备份在同一个文件里。保存位置选“云端硬盘”即可备份到 Google 云端硬盘。还原时词库采用合并、不覆盖原有词汇。</string>
     <string name="backup_device_label">设备名称（备份文件名前缀）</string>
     <string name="backup_preview">输出文件名预览：%1$s</string>
     <string name="backup_saved_path">已记忆备份路径：%1$s</string>

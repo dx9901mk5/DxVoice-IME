@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">バックアップと復元（辞書含む・端末 / Google ドライブ）</string>
-    <string name="backup_desc">全入力設定、フローティング球座標、カスタム辞書（単語 %1$d 件・置換 %2$d 件・学習 %3$d 件）をまとめて保存します。上記すべてが 1 つのバックアップファイルに入ります。保存先で「ドライブ」を選ぶと Google ドライブに保存できます。復元時、辞書は統合され既存の単語は上書きされません。よく使う単語（登録単語・置換ルール）も同じファイルに含まれます。</string>
+    <string name="backup_desc">バックアップには、すべての入力設定、フローティングボールの位置、辞書の全内容（登録単語 %1$d 件・手動設定の置換ルール %2$d 件・学習フレーズ %3$d 件）が 1 つのファイルにまとめて保存されます。保存先で「ドライブ」を選ぶと Google ドライブに保存できます。復元時、辞書は統合され既存の単語は上書きされません。</string>
     <string name="backup_device_label">端末名（バックアップファイル名先頭）</string>
     <string name="backup_preview">ファイル名プレビュー：%1$s</string>
     <string name="backup_saved_path">記憶済みフォルダ：%1$s</string>

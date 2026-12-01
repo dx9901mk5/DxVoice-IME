@@ -261,7 +261,8 @@ fun DictionarySettingsSection(
                     Text(
                         text = stringResource(R.string.dict_learned_title, state.learnedPhrases.size),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f)
                     )
                     if (state.learnedPhrases.isNotEmpty()) {
                         TextButton(onClick = { dictionaryStore.clearLearnedPhrases() }) {
@@ -283,12 +284,8 @@ fun DictionarySettingsSection(
                     )
                 } else {
                     state.learnedPhrases.take(30).forEach { item ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     text = if (item.sourceWord.isNotBlank()) {
                                         "${item.sourceWord} → ${item.phrase}"
@@ -303,7 +300,10 @@ fun DictionarySettingsSection(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)
+                            ) {
                                 OutlinedButton(
                                     onClick = {
                                         if (item.sourceWord.isNotBlank()) {

@@ -256,7 +256,7 @@
 
     <!-- Backup & Appearance Screen -->
     <string name="backup_title">備份與還原（含自定義詞庫・本地 / Google 雲端硬碟）</string>
-    <string name="backup_desc">備份內容包含所有輸入法設定、懸浮球內／外螢幕座標，以及自定義詞庫（專有名詞 %1$d 筆、替換規則 %2$d 筆、習慣用語 %3$d 筆）。同一個備份檔包含以上全部內容；儲存位置選「雲端硬碟」即可備份到 Google 雲端硬碟。還原時詞庫採合併、不覆蓋原有詞彙。常用詞彙（自定義詞彙、替換規則）也在這個檔案裡。</string>
+    <string name="backup_desc">備份內容包含所有輸入法設定、懸浮球內／外螢幕座標，以及詞庫的全部內容：自定義詞彙 %1$d 個、手動設定的強制替換規則 %2$d 條、自動學習的慣用語 %3$d 筆，會一起備份在同一個檔案。儲存位置選「雲端硬碟」即可備份到 Google 雲端硬碟。還原時詞庫採合併、不覆蓋原有詞彙。</string>
     <string name="backup_device_label">裝置名稱（備份檔名抬頭）</string>
     <string name="backup_preview">輸出檔名預覽：%1$s</string>
     <string name="backup_saved_path">已記憶備份路徑：%1$s</string>
