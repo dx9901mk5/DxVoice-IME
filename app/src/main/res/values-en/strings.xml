@@ -388,4 +388,11 @@
     <string name="model_limits_title">When each feature applies</string>
     <string name="model_limits_body">• Live text: needs live preview on; disabled while the voiceprint lock is on.\n• Mixed Chinese/English: best with the 160ms Chinese/English streaming pack; system recognition depends on your phone.\n• Contact names: Android 13+ with on-device recognition; switches to system recognition. Not applied with voiceprint lock, Gemini audio or a custom speech endpoint.\n• Auto punctuation: on by default, no polish model needed.\n• Gemini / local Qwen / custom model polishing and translation: off after this update; turn on if needed.</string>
     <string name="contacts_hint_unavailable">Not available when:\n• Android 12 or older\n• The phone has no on-device speech recognition, or its built-in service is incompatible\n• The current language has no on-device model and standard system recognition is used instead\n• The voiceprint lock is on\n• Gemini audio mode or a custom endpoint does the speech recognition\n• Contacts permission is not granted or was revoked\nAlso: at most 500 names are used (starred first). They are only hints, so not every name is guaranteed.</string>
+    <string name="cn_guide_title">Finish voice setup on this phone</string>
+    <string name="cn_guide_body">The built-in speech service on this phone may not recognize speech properly. Please:\n\n1. Install or update Google\'s \"Speech Recognition and Synthesis\" from the Play Store.\n2. Give both it and DxVoice-IME the permissions they need:\n• Microphone\n• Notifications\n• Auto-start\n• Associated start (allow other apps to wake it)\n• Unrestricted battery use in the background\n\nOnly you can grant these in system settings. Names and locations vary by brand, usually under App info or the phone manager.</string>
+    <string name="cn_guide_btn_store">Get Google speech services on Play</string>
+    <string name="cn_guide_btn_google_perm">Open Google speech permissions</string>
+    <string name="cn_guide_btn_app_perm">Open DxVoice-IME permissions</string>
+    <string name="cn_guide_btn_battery">Battery settings</string>
+    <string name="cn_guide_open">Show setup steps</string>
 </resources>

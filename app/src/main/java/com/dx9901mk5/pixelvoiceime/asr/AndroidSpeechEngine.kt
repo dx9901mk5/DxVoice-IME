@@ -81,6 +81,11 @@ class AndroidSpeechEngine(
             findGoogleRecognitionComponent() == null
     }
 
+    /** 系統預設是陸版助理服務，或根本沒有 Google 辨識服務。 */
+    fun needsGoogleSpeechSetup(): Boolean =
+        isKnownProblematicOemService(getSystemDefaultRecognitionService()) ||
+            findGoogleRecognitionComponent() == null
+
     fun isUsingNonGoogleOemService(): Boolean {
         return isKnownProblematicOemService(lastBoundServiceComponent)
     }

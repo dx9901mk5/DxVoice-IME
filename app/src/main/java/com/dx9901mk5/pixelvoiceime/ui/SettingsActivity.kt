@@ -651,6 +651,8 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        ChinaRomGuideCard()
+
         // Pro / Trial Status Card
         Card(
             shape = RoundedCornerShape(20.dp),
