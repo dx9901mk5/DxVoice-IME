@@ -29,6 +29,8 @@
 - 姓名僅作為**裝置端**系統語音辨識（Android 13 以上）的提示詞，只暫存在記憶體；不儲存、不備份、不匯出，也不傳送給開發者、Gemini 或任何自訂端點。
 - 關閉開關或在系統設定撤銷權限即停止使用。
 
+另外，開啟「詞庫作為辨識依據」時，您的自定義詞彙也會提供給裝置端系統辨識器作為提示（Android 13 以上）。
+
 ### 1.3 語音與文字在哪裡處理
 
 **(1) 裝置端處理**
@@ -115,6 +117,8 @@ This policy covers the Android voice keyboard **DxVoice-IME** (`com.dx9901mk5.pi
 - Read only after you turn on contact name recognition and grant the permission, and only contacts' display names.
 - Names are used solely as hints for **on-device** system speech recognition (Android 13+) and held in memory. They are not stored, backed up, exported, or sent to the developer, Gemini, or any custom endpoint.
 - Turning the switch off or revoking the permission stops this use.
+
+When the dictionary-as-reference switch is on, your custom words are also given to the on-device system recognizer as hints (Android 13+).
 
 ### 2.3 Where speech and text are processed
 

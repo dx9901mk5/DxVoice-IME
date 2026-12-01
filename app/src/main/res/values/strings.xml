@@ -386,7 +386,7 @@
     <string name="contacts_hint_denied">未取得聯絡人權限，可到系統的 App 權限設定中開啟。</string>
     <string name="voiceprint_streaming_note">注意：開啟聲紋鎖後不會邊講邊出字，必須整段講完、聲紋比對通過後才一次出字。</string>
     <string name="model_limits_title">模型生效限制</string>
-    <string name="model_limits_body">• 邊講邊出字：需「即時預覽」開啟；聲紋鎖開啟時停用。\n• 中英混講：下載 160ms 中英串流語音包後支援最佳；系統辨識的混講能力依手機而定。\n• 聯絡人姓名辨識：Android 13 以上且手機有裝置端辨識；開啟後改走系統辨識。聲紋鎖、Gemini 音訊或自訂端點辨識時不生效。\n• 自動標點：預設開啟，不需任何修潤模型。\n• Gemini／本地 Qwen／自訂模型修潤與翻譯：本次更新後預設關閉，需要時自行開啟。</string>
+    <string name="model_limits_body">• 邊講邊出字：需「即時預覽」開啟；聲紋鎖開啟時停用。\n• 中英混講：下載 160ms 中英串流語音包後支援最佳；系統辨識的混講能力依手機而定。\n• 聯絡人姓名辨識：Android 13 以上且手機有裝置端辨識；開啟後改走系統辨識。聲紋鎖、Gemini 音訊或自訂端點辨識時不生效。\n• 自動標點：預設開啟，不需任何修潤模型。\n• Gemini／本地 Qwen／自訂模型修潤與翻譯：本次更新後預設關閉，需要時自行開啟。\n• 自定義詞彙當辨識提示：需開啟「詞庫與慣用語作為依據」、Android 13 以上的裝置端系統辨識；使用 160ms 串流包時不適用（替換規則則一律有效）。</string>
     <string name="contacts_hint_unavailable">以下情況不能用：\n• Android 12 以下\n• 手機沒有裝置端語音辨識，或內建辨識服務不相容（部分陸版手機）\n• 目前語言沒有裝置端模型而改用一般系統辨識時\n• 開啟聲紋鎖\n• 使用 Gemini 音訊模式或自訂端點做語音辨識\n• 未授予或已撤銷聯絡人權限\n另外：最多取 500 個姓名（星號聯絡人優先），且僅作提示，不保證每個名字都認得出來。</string>
     <string name="cn_guide_title">陸版手機請先完成語音設定</string>
     <string name="cn_guide_body">這台手機內建的語音服務可能無法正常辨識。請依序完成：\n\n1. 到 Play 商店安裝或更新 Google 的「Speech Recognition and Synthesis（語音辨識與合成）」。\n2. 分別為它和 DxVoice-IME 開啟全部需要的權限：\n• 麥克風\n• 通知\n• 自啟動（自動啟動）\n• 關聯啟動（允許被其他 App 喚醒）\n• 允許背景耗電（電池設定選「不限制」）\n\n這些權限只能由您自己在系統設定中開啟；各品牌的名稱與位置略有不同，通常在「應用程式資訊」或手機管家裡。</string>

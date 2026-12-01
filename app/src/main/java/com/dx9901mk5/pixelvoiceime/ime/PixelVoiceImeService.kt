@@ -658,8 +658,12 @@ class PixelVoiceImeService : InputMethodService() {
             speechDetected = false,
             engineLabel = if (offlineReady) "Offline ASR" else "System ASR"
         )
-        speechEngine.onDeviceBiasingStrings =
-            if (config.contactNameHintsEnabled) ContactNameProvider.names else emptyList()
+        speechEngine.onDeviceBiasingStrings = buildList {
+            // 手動詞彙優先；沿用「詞庫作為辨識依據」開關
+            val dict = app.customDictionaryStore.state.value
+            if (dict.useAsHintsEnabled) addAll(dict.customWords)
+            if (config.contactNameHintsEnabled) addAll(ContactNameProvider.names)
+        }.distinct()
         speechEngine.start(
             languageTag = activeLang.bcp47,
             preferOffline = false,
