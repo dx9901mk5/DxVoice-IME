@@ -1,12 +1,5 @@
 package com.dx9901mk5.pixelvoiceime.ui
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.ui.platform.LocalContext
-import com.dx9901mk5.pixelvoiceime.PixelVoiceApp
-import com.dx9901mk5.pixelvoiceime.data.ContactNameProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,89 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dx9901mk5.pixelvoiceime.R
 import com.dx9901mk5.pixelvoiceime.data.CustomDictionaryStore
-
-/** 聯絡人姓名辨識提示：先顯示揭露說明，使用者同意後才要求 READ_CONTACTS。 */
-@Composable
-fun ContactHintsCard() {
-    val context = LocalContext.current
-    val app = context.applicationContext as PixelVoiceApp
-    val config by app.prefs.config.collectAsState()
-    var showDisclosure by remember { mutableStateOf(false) }
-    var denied by remember { mutableStateOf(false) }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        denied = !granted
-        app.prefs.update { it.copy(contactNameHintsEnabled = granted) }
-    }
-
-    if (showDisclosure) {
-        AlertDialog(
-            onDismissRequest = { showDisclosure = false },
-            title = { Text(stringResource(R.string.contacts_disclosure_title), fontWeight = FontWeight.Bold) },
-            text = { Text(stringResource(R.string.contacts_disclosure_body)) },
-            confirmButton = {
-                Button(onClick = {
-                    showDisclosure = false
-                    permissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                }) {
-                    Text(stringResource(R.string.contacts_disclosure_agree))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDisclosure = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            }
-        )
-    }
-
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(stringResource(R.string.contacts_hint_title), fontWeight = FontWeight.Medium)
-                    Text(
-                        stringResource(R.string.contacts_hint_sub),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = config.contactNameHintsEnabled && ContactNameProvider.hasPermission(context),
-                    onCheckedChange = { enabled ->
-                        if (enabled) {
-                            showDisclosure = true
-                        } else {
-                            app.prefs.update { it.copy(contactNameHintsEnabled = false) }
-                            ContactNameProvider.clear()
-                        }
-                    }
-                )
-            }
-            Text(
-                stringResource(R.string.contacts_hint_unavailable),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (denied) {
-                Text(
-                    stringResource(R.string.contacts_hint_denied),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
-}
 
 /** 各模型／功能的生效條件說明。 */
 @Composable

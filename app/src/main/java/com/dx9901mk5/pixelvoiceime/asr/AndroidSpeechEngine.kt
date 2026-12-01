@@ -30,7 +30,7 @@ class AndroidSpeechEngine(
         fun onError(code: Int, message: String)
     }
 
-    /** 偏好詞（聯絡人姓名）。只交給裝置端辨識器，避免傳到雲端服務。 */
+    /** 偏好詞（使用者的自定義詞彙）。只交給裝置端辨識器，避免傳到雲端服務。 */
     var onDeviceBiasingStrings: List<String> = emptyList()
 
     private var recognizer: SpeechRecognizer? = null
@@ -70,15 +70,6 @@ class AndroidSpeechEngine(
         val defaultService = getSystemDefaultRecognitionService()
         if (!isKnownProblematicOemService(defaultService)) return false
         return findGoogleRecognitionComponent() == null
-    }
-
-    /** 與 startInternal 的選擇條件一致：這台手機是否真的會使用裝置端辨識器。 */
-    fun willUseOnDeviceRecognizer(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
-        ) return false
-        return !isKnownProblematicOemService(getSystemDefaultRecognitionService()) ||
-            findGoogleRecognitionComponent() == null
     }
 
     /** 系統預設是陸版助理服務，或根本沒有 Google 辨識服務。 */

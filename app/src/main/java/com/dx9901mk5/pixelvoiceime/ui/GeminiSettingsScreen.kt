@@ -95,7 +95,6 @@ fun GeminiSettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         ModelLimitsCard()
-        ContactHintsCard()
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

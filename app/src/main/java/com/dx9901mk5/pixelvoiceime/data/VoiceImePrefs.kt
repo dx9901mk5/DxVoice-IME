@@ -69,8 +69,6 @@ data class VoiceImeConfig(
     val floatingBallAutoDisabled: Boolean = false,
     /** 使用者勾選「不再自動顯示」懸浮球與無障礙說明。 */
     val floatingA11yNoticeDismissed: Boolean = false,
-    /** 以聯絡人姓名作為裝置端辨識提示（預設關閉，需 READ_CONTACTS）。 */
-    val contactNameHintsEnabled: Boolean = false,
     /** 陸版手機的 Google 語音引導已看過（不再自動跳出）。 */
     val chinaRomGuideSeen: Boolean = false,
     val backupDeviceName: String = Build.MODEL ?: "DxVoice-IME",
@@ -112,7 +110,7 @@ class VoiceImePrefs(context: Context) {
     }
 
     /**
-     * v3.4.35 第一次啟動：模型類功能（雲端／本地修潤、翻譯、聲紋鎖、聯絡人提示）一律關閉並回到預設值，
+     * v3.4.35 第一次啟動：模型類功能（雲端／本地修潤、翻譯、聲紋鎖）一律關閉並回到預設值，
      * 保留自動標點。API Key、端點網址、詞庫與已下載的語音包不受影響。
      */
     private fun resetModelSettingsOnceForV3435() {
@@ -131,8 +129,7 @@ class VoiceImePrefs(context: Context) {
                 localTaiwanTypoFixEnabled = defaults.localTaiwanTypoFixEnabled,
                 liveStreamingPreviewEnabled = defaults.liveStreamingPreviewEnabled,
                 voiceprintLockEnabled = false,
-                voiceprintThreshold = defaults.voiceprintThreshold,
-                contactNameHintsEnabled = false
+                voiceprintThreshold = defaults.voiceprintThreshold
             )
         }
         prefs.edit().putBoolean(KEY_RESET_MODELS_3435, true).apply()
@@ -220,7 +217,6 @@ class VoiceImePrefs(context: Context) {
             floatingBallInnerY = prefs.getInt(KEY_FLOATING_INNER_Y, 520),
             floatingBallAutoDisabled = prefs.getBoolean(KEY_FLOATING_AUTO_DISABLED, false),
             floatingA11yNoticeDismissed = prefs.getBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, false),
-            contactNameHintsEnabled = prefs.getBoolean(KEY_CONTACT_NAME_HINTS, false),
             chinaRomGuideSeen = prefs.getBoolean(KEY_CHINA_ROM_GUIDE_SEEN, false),
             backupDeviceName = prefs.getString(KEY_BACKUP_DEVICE_NAME, Build.MODEL ?: "DxVoice-IME")
                 ?.ifBlank { Build.MODEL ?: "DxVoice-IME" } ?: "DxVoice-IME",
@@ -273,7 +269,6 @@ class VoiceImePrefs(context: Context) {
             .putInt(KEY_FLOATING_INNER_Y, updated.floatingBallInnerY)
             .putBoolean(KEY_FLOATING_AUTO_DISABLED, updated.floatingBallAutoDisabled)
             .putBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, updated.floatingA11yNoticeDismissed)
-            .putBoolean(KEY_CONTACT_NAME_HINTS, updated.contactNameHintsEnabled)
             .putBoolean(KEY_CHINA_ROM_GUIDE_SEEN, updated.chinaRomGuideSeen)
             .putString(KEY_BACKUP_DEVICE_NAME, updated.backupDeviceName)
             .putString(KEY_BACKUP_TREE_URI, updated.backupTreeUri)
@@ -334,7 +329,6 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_FLOATING_BALL_ENABLED = "floating_ball_enabled"
         private const val KEY_FLOATING_AUTO_DISABLED = "floating_ball_auto_disabled"
         private const val KEY_FLOATING_A11Y_NOTICE_DISMISSED = "floating_a11y_notice_dismissed"
-        private const val KEY_CONTACT_NAME_HINTS = "contact_name_hints_enabled"
         private const val KEY_CHINA_ROM_GUIDE_SEEN = "china_rom_guide_seen"
         private const val KEY_RESET_MODELS_3435 = "reset_model_settings_3435"
         private const val KEY_FLOATING_BALL_ALPHA = "floating_ball_alpha"

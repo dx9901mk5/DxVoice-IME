@@ -35,7 +35,6 @@ import com.dx9901mk5.pixelvoiceime.asr.LocalAudioCaptureEngine
 import com.dx9901mk5.pixelvoiceime.asr.LocalStreamingAsrEngine
 import com.dx9901mk5.pixelvoiceime.asr.VoiceSessionState
 import com.dx9901mk5.pixelvoiceime.data.PolishMode
-import com.dx9901mk5.pixelvoiceime.data.ContactNameProvider
 import com.dx9901mk5.pixelvoiceime.models.PackDownloadState
 import com.dx9901mk5.pixelvoiceime.models.VoiceLanguageCatalog
 import com.dx9901mk5.pixelvoiceime.ui.ProvideUiLanguage
@@ -232,10 +231,6 @@ class PixelVoiceImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        val contactHints = app.prefs.config.value.contactNameHintsEnabled
-        serviceScope.launch(Dispatchers.IO) {
-            ContactNameProvider.refreshIfStale(applicationContext, contactHints)
-        }
         imeLifecycleOwner.onStart()
         inputComposeView?.let { ViewCompat.requestApplyInsets(it) }
         FloatingMicService.ensureStarted(this)
@@ -355,13 +350,7 @@ class PixelVoiceImeService : InputMethodService() {
         // live typing across all modes (pure offline, Gemini Fast-Text, Gemini Audio, OpenAI/Groq, Qwen2.5).
         // Otherwise prefer Android's SpeechRecognizer (upgraded to Android 12+ OnDeviceSpeechRecognizer),
         // falling back to local SenseVoice/Whisper if on a broken CN OEM recognizer.
-        // 聯絡人姓名提示只有系統裝置端辨識器支援（Android 13+），開啟時改走系統辨識而非 160ms 串流。
-        val preferContactHints = config.contactNameHintsEnabled &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContactNameProvider.hasPermission(this) &&
-            speechEngine.willUseOnDeviceRecognizer() &&
-            !useCustomOpenAiMode && !useGeminiAudioMode && !voiceprintLockActive
-        val useStreamingXasrMode = streamingXasrReady && !preferContactHints
+        val useStreamingXasrMode = streamingXasrReady
         val preferSystemSpeechAsr = !useStreamingXasrMode &&
             speechEngine.isAvailable() &&
             !voiceprintLockActive &&
@@ -658,12 +647,9 @@ class PixelVoiceImeService : InputMethodService() {
             speechDetected = false,
             engineLabel = if (offlineReady) "Offline ASR" else "System ASR"
         )
-        speechEngine.onDeviceBiasingStrings = buildList {
-            // 手動詞彙優先；沿用「詞庫作為辨識依據」開關
-            val dict = app.customDictionaryStore.state.value
-            if (dict.useAsHintsEnabled) addAll(dict.customWords)
-            if (config.contactNameHintsEnabled) addAll(ContactNameProvider.names)
-        }.distinct()
+        // 手動詞彙作為裝置端辨識提示；沿用「詞庫作為辨識依據」開關
+        val dict = app.customDictionaryStore.state.value
+        speechEngine.onDeviceBiasingStrings = if (dict.useAsHintsEnabled) dict.customWords else emptyList()
         speechEngine.start(
             languageTag = activeLang.bcp47,
             preferOffline = false,
