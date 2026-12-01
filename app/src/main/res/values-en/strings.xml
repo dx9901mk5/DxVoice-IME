@@ -251,7 +251,7 @@
     <string name="dict_learned_desc">≥ 2 uses become AI hints; ≥ 3 manual edits auto-apply. Pin or block anytime.</string>
     <string name="dict_learned_empty">No learned phrases yet. They appear automatically as you dictate or make manual corrections.</string>
     <string name="dict_learned_count">Learned count: %1$d</string>
-    <string name="dict_learned_pin">Pin</string>
+    <string name="dict_learned_pin">Add to common words</string>
     <string name="dict_learned_block">Block</string>
 
     <!-- Backup & Appearance Screen -->
@@ -371,4 +371,11 @@
     <string name="vp_btn_reset">Reset All</string>
     <string name="vp_enroll_step_ok">✓ Prompt %1$d saved! Please continue to the next prompt.</string>
     <string name="vp_enroll_all_done">🎉 All 3 voiceprint samples saved! Personal Voiceprint Lock is now enabled.</string>
+    <string name="words_title">Export / import common words</string>
+    <string name="words_desc">Includes %1$d custom words and %2$d manual replacement rules (including learned phrases you confirmed). App settings and unconfirmed learning records are not included, so the file is safe to share. Choose Drive in the file picker to use Google Drive. Importing only merges and never overwrites your entries.</string>
+    <string name="words_export_btn">Export common words</string>
+    <string name="words_import_btn">Import common words</string>
+    <string name="words_export_ok">Common words exported</string>
+    <string name="words_import_ok">Imported %1$d new words and %2$d new rules</string>
+    <string name="words_import_fail">Import failed: %1$s</string>
 </resources>

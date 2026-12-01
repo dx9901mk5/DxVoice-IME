@@ -251,7 +251,7 @@
     <string name="dict_learned_desc">累計 ≥ 2 次自動成為修飾依據；≥ 3 次的改字規則會自動套用。可隨時釘選或封鎖。</string>
     <string name="dict_learned_empty">目前尚無自動學習紀錄，正常語音輸入或手動修正錯字後會自動出現。</string>
     <string name="dict_learned_count">學習次數：%1$d</string>
-    <string name="dict_learned_pin">釘選</string>
+    <string name="dict_learned_pin">加入常用詞庫</string>
     <string name="dict_learned_block">封鎖</string>
 
     <!-- Backup & Appearance Screen -->
@@ -371,4 +371,11 @@
     <string name="vp_btn_reset">全部重錄</string>
     <string name="vp_enroll_step_ok">✓ 第 %1$d 句錄製成功！請繼續朗讀下一句。</string>
     <string name="vp_enroll_all_done">🎉 3 句聲紋樣本皆已完成，已自動為您啟用個人聲紋鎖定！</string>
+    <string name="words_title">常用詞庫匯出／匯入</string>
+    <string name="words_desc">包含自定義詞彙 %1$d 個、手動替換規則 %2$d 條（含你確認加入的學習慣用語）。不含 App 設定與未確認的學習紀錄，可分享給別人。匯出或匯入時，在檔案選擇器選「雲端硬碟」即可使用 Google 雲端硬碟。匯入只會合併，不覆蓋原有內容。</string>
+    <string name="words_export_btn">匯出常用詞庫</string>
+    <string name="words_import_btn">匯入常用詞庫</string>
+    <string name="words_export_ok">常用詞庫已匯出</string>
+    <string name="words_import_ok">匯入完成：新增詞彙 %1$d 個、替換規則 %2$d 條</string>
+    <string name="words_import_fail">匯入失敗：%1$s</string>
 </resources>

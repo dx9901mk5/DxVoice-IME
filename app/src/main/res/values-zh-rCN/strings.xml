@@ -251,7 +251,7 @@
     <string name="dict_learned_desc">累计 ≥ 2 次自动成为润色依据；≥ 3 次的改字规则会自动应用。可随时置顶或屏蔽。</string>
     <string name="dict_learned_empty">当前尚无自动学习记录，正常语音输入或手动修正错字后会自动出现。</string>
     <string name="dict_learned_count">学习次数：%1$d</string>
-    <string name="dict_learned_pin">置顶</string>
+    <string name="dict_learned_pin">加入常用词库</string>
     <string name="dict_learned_block">屏蔽</string>
 
     <!-- Backup & Appearance Screen -->
@@ -371,4 +371,11 @@
     <string name="vp_btn_reset">全部重录</string>
     <string name="vp_enroll_step_ok">✓ 第 %1$d 句录制成功！请继续朗读下一句。</string>
     <string name="vp_enroll_all_done">🎉 3 句声纹样本均已完成，已自动为您启用个人声纹锁定！</string>
+    <string name="words_title">常用词库导出／导入</string>
+    <string name="words_desc">包含自定义词汇 %1$d 个、手动替换规则 %2$d 条（含你确认加入的学习惯用语）。不含 App 设置与未确认的学习记录，可分享给别人。导出或导入时，在文件选择器选“云端硬盘”即可使用 Google 云端硬盘。导入只会合并，不覆盖原有内容。</string>
+    <string name="words_export_btn">导出常用词库</string>
+    <string name="words_import_btn">导入常用词库</string>
+    <string name="words_export_ok">常用词库已导出</string>
+    <string name="words_import_ok">导入完成：新增词汇 %1$d 个、替换规则 %2$d 条</string>
+    <string name="words_import_fail">导入失败：%1$s</string>
 </resources>

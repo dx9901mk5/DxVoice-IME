@@ -143,6 +143,37 @@ class CustomDictionaryStore(context: Context) {
         )
     }
 
+    /**
+     * 常用詞庫＝自定義詞彙＋使用者手動的強制替換規則（自動學習的慣用語經使用者確認「加入常用詞庫」後
+     * 也會移到這兩類）。刻意不含未確認的學習紀錄與任何 App 設定，可安心分享給別人。
+     */
+    fun exportCommonWordsJson(): String {
+        val cur = _state.value
+        val full = toJson(cur)
+        return JSONObject()
+            .put("type", COMMON_WORDS_TYPE)
+            .put("version", 1)
+            .put("customWords", full.getJSONArray("customWords"))
+            .put("replacements", full.getJSONArray("replacements"))
+            .toString(2)
+    }
+
+    /**
+     * 只合併不覆蓋：既有詞彙與規則優先保留。也接受完整備份檔（只取其中的常用詞庫部分）。
+     * @return 新增的詞彙數與規則數
+     */
+    fun importCommonWordsJson(raw: String): Pair<Int, Int> {
+        val root = JSONObject(raw.removePrefix("﻿"))
+        val source = root.optJSONObject("customDictionary") ?: root
+        require(source.has("customWords") || source.has("replacements")) { "不是常用詞庫檔案" }
+        val incoming = parseJson(source)
+        val cur = _state.value
+        val words = (cur.customWords + incoming.customWords).distinct()
+        val reps = (cur.replacements + incoming.replacements).distinctBy { it.from }
+        saveState(cur.copy(customWords = words, replacements = reps))
+        return (words.size - cur.customWords.size) to (reps.size - cur.replacements.size)
+    }
+
     private fun toJson(s: CustomDictionaryState): JSONObject {
         return JSONObject().apply {
             put("autoLearnEnabled", s.autoLearnEnabled)
@@ -403,6 +434,7 @@ class CustomDictionaryStore(context: Context) {
     companion object {
         private const val KEY_DICTIONARY_JSON = "custom_dictionary_v1"
         private const val MAX_LEARNED_ENTRIES = 160
+        private const val COMMON_WORDS_TYPE = "dxvoice-common-words"
         private val ENGLISH_TERM_REGEX = Regex("""[A-Za-z][A-Za-z0-9._-]{1,23}""")
     }
 }

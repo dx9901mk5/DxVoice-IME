@@ -251,7 +251,7 @@
     <string name="dict_learned_desc">2回以上で AI ヒント化、3回以上の修正は自動置換。いつでもピン留め・ブロック可能。</string>
     <string name="dict_learned_empty">まだ学習履歴はありません。音声入力や手動修正を行うと自動的に蓄積されます。</string>
     <string name="dict_learned_count">学習回数：%1$d</string>
-    <string name="dict_learned_pin">固定</string>
+    <string name="dict_learned_pin">よく使う単語に追加</string>
     <string name="dict_learned_block">ブロック</string>
 
     <!-- Backup & Appearance Screen -->
@@ -371,4 +371,11 @@
     <string name="vp_btn_reset">やり直す</string>
     <string name="vp_enroll_step_ok">✓ 第 %1$d 文の録音完了！次の文へ進んでください。</string>
     <string name="vp_enroll_all_done">🎉 3 文すべての声紋登録が完了し、個人声紋ロックを有効にしました！</string>
+    <string name="words_title">よく使う単語の書き出し／読み込み</string>
+    <string name="words_desc">ユーザー辞書の単語 %1$d 件と手動の置換ルール %2$d 件（確認して追加した学習フレーズを含む）が対象です。アプリ設定や未確認の学習記録は含まないため、他の人と共有できます。ファイル選択画面で「ドライブ」を選ぶと Google ドライブを使えます。読み込みは追加のみで、既存の内容は上書きしません。</string>
+    <string name="words_export_btn">単語を書き出す</string>
+    <string name="words_import_btn">単語を読み込む</string>
+    <string name="words_export_ok">よく使う単語を書き出しました</string>
+    <string name="words_import_ok">読み込み完了：単語 %1$d 件、ルール %2$d 件を追加</string>
+    <string name="words_import_fail">読み込みに失敗しました：%1$s</string>
 </resources>
