@@ -359,7 +359,7 @@ class PixelVoiceImeService : InputMethodService() {
         val preferContactHints = config.contactNameHintsEnabled &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContactNameProvider.hasPermission(this) &&
-            android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this) &&
+            speechEngine.willUseOnDeviceRecognizer() &&
             !useCustomOpenAiMode && !useGeminiAudioMode && !voiceprintLockActive
         val useStreamingXasrMode = streamingXasrReady && !preferContactHints
         val preferSystemSpeechAsr = !useStreamingXasrMode &&

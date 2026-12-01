@@ -108,6 +108,11 @@ fun ContactHintsCard() {
                     }
                 )
             }
+            Text(
+                stringResource(R.string.contacts_hint_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             if (denied) {
                 Text(
                     stringResource(R.string.contacts_hint_denied),

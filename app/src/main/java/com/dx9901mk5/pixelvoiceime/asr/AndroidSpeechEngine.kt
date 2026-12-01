@@ -72,6 +72,15 @@ class AndroidSpeechEngine(
         return findGoogleRecognitionComponent() == null
     }
 
+    /** 與 startInternal 的選擇條件一致：這台手機是否真的會使用裝置端辨識器。 */
+    fun willUseOnDeviceRecognizer(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+        ) return false
+        return !isKnownProblematicOemService(getSystemDefaultRecognitionService()) ||
+            findGoogleRecognitionComponent() == null
+    }
+
     fun isUsingNonGoogleOemService(): Boolean {
         return isKnownProblematicOemService(lastBoundServiceComponent)
     }
