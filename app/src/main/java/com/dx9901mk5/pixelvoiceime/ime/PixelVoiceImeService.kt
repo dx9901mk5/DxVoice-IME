@@ -35,6 +35,7 @@ import com.dx9901mk5.pixelvoiceime.asr.LocalAudioCaptureEngine
 import com.dx9901mk5.pixelvoiceime.asr.LocalStreamingAsrEngine
 import com.dx9901mk5.pixelvoiceime.asr.VoiceSessionState
 import com.dx9901mk5.pixelvoiceime.data.PolishMode
+import com.dx9901mk5.pixelvoiceime.data.ContactNameProvider
 import com.dx9901mk5.pixelvoiceime.models.PackDownloadState
 import com.dx9901mk5.pixelvoiceime.models.VoiceLanguageCatalog
 import com.dx9901mk5.pixelvoiceime.ui.ProvideUiLanguage
@@ -231,6 +232,10 @@ class PixelVoiceImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        val contactHints = app.prefs.config.value.contactNameHintsEnabled
+        serviceScope.launch(Dispatchers.IO) {
+            ContactNameProvider.refreshIfStale(applicationContext, contactHints)
+        }
         imeLifecycleOwner.onStart()
         inputComposeView?.let { ViewCompat.requestApplyInsets(it) }
         FloatingMicService.ensureStarted(this)
@@ -647,6 +652,8 @@ class PixelVoiceImeService : InputMethodService() {
             speechDetected = false,
             engineLabel = if (offlineReady) "Offline ASR" else "System ASR"
         )
+        speechEngine.onDeviceBiasingStrings =
+            if (config.contactNameHintsEnabled) ContactNameProvider.names else emptyList()
         speechEngine.start(
             languageTag = activeLang.bcp47,
             preferOffline = false,

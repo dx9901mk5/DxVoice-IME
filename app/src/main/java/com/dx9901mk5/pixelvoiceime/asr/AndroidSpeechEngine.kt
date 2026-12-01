@@ -30,6 +30,9 @@ class AndroidSpeechEngine(
         fun onError(code: Int, message: String)
     }
 
+    /** 偏好詞（聯絡人姓名）。只交給裝置端辨識器，避免傳到雲端服務。 */
+    var onDeviceBiasingStrings: List<String> = emptyList()
+
     private var recognizer: SpeechRecognizer? = null
     private var lastPartial: String = ""
     private var lastPartialChangeAtMs: Long = 0L
@@ -454,6 +457,15 @@ class AndroidSpeechEngine(
                 putExtra(
                     RecognizerIntent.EXTRA_ENABLE_FORMATTING,
                     RecognizerIntent.FORMATTING_OPTIMIZE_LATENCY
+                )
+            }
+            if (useOnDevice &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                onDeviceBiasingStrings.isNotEmpty()
+            ) {
+                putStringArrayListExtra(
+                    RecognizerIntent.EXTRA_BIASING_STRINGS,
+                    ArrayList(onDeviceBiasingStrings)
                 )
             }
             val srSilenceMs = silenceTimeoutMs.coerceIn(1000L, 1800L)

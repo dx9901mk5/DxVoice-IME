@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-11-29
+**最後更新日期 / Last Updated**: 2026-12-01
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -22,6 +22,12 @@
 - 僅在語音輸入或錄製個人聲紋時使用麥克風。預設切換到 DxVoice-IME 後即自動開始收音，可在設定中關閉。
 - 偵測到密碼輸入框時不收音。
 - 錄音用於當次辨識，不保存錄音紀錄。上傳雲端端點前若需壓縮，會在 App 快取建立暫存音訊檔，壓縮後立即刪除。
+
+### 1.2a 聯絡人 (`READ_CONTACTS`，選用，預設關閉)
+
+- 只有在您開啟「聯絡人姓名辨識」並授權後才讀取，且只讀取聯絡人的顯示名稱。
+- 姓名僅作為**裝置端**系統語音辨識（Android 13 以上）的提示詞，只暫存在記憶體；不儲存、不備份、不匯出，也不傳送給開發者、Gemini 或任何自訂端點。
+- 關閉開關或在系統設定撤銷權限即停止使用。
 
 ### 1.3 語音與文字在哪裡處理
 
@@ -103,6 +109,12 @@ This policy covers the Android voice keyboard **DxVoice-IME** (`com.dx9901mk5.pi
 - Used only for voice input and voiceprint enrollment. By default, recording starts as soon as you switch to DxVoice-IME; you can turn this off.
 - No recording in password fields.
 - Audio is used for the current request and no recording history is kept. When compression is needed before a cloud upload, a temporary file is created in the app cache and deleted right after.
+
+### 2.2a Contacts (`READ_CONTACTS`, optional, off by default)
+
+- Read only after you turn on contact name recognition and grant the permission, and only contacts' display names.
+- Names are used solely as hints for **on-device** system speech recognition (Android 13+) and held in memory. They are not stored, backed up, exported, or sent to the developer, Gemini, or any custom endpoint.
+- Turning the switch off or revoking the permission stops this use.
 
 ### 2.3 Where speech and text are processed
 

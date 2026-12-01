@@ -378,4 +378,10 @@
     <string name="words_export_ok">よく使う単語を書き出しました</string>
     <string name="words_import_ok">読み込み完了：単語 %1$d 件、ルール %2$d 件を追加</string>
     <string name="words_import_fail">読み込みに失敗しました：%1$s</string>
+    <string name="contacts_hint_title">連絡先の名前を認識</string>
+    <string name="contacts_hint_sub">連絡先の名前を音声認識で正しく認識しやすくします。Android 13 以上と端末内のシステム認識が必要です（160ms ストリーミングパック使用時は対象外）。</string>
+    <string name="contacts_disclosure_title">連絡先の名前を読み取る</string>
+    <string name="contacts_disclosure_body">有効にすると、DxVoice-IME は連絡先の「表示名」のみ（電話番号やメールなどは読みません）を読み取り、端末内の音声認識のヒントとして使います。\n\n名前はメモリ内にのみ保持し、保存、バックアップや書き出しへの追加、開発者やクラウドへの送信は行いません。いつでもオフにできます。</string>
+    <string name="contacts_disclosure_agree">同意して続行</string>
+    <string name="contacts_hint_denied">連絡先の権限がありません。システムのアプリ権限設定から有効にできます。</string>
 </resources>

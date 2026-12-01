@@ -69,6 +69,8 @@ data class VoiceImeConfig(
     val floatingBallAutoDisabled: Boolean = false,
     /** 使用者勾選「不再自動顯示」懸浮球與無障礙說明。 */
     val floatingA11yNoticeDismissed: Boolean = false,
+    /** 以聯絡人姓名作為裝置端辨識提示（預設關閉，需 READ_CONTACTS）。 */
+    val contactNameHintsEnabled: Boolean = false,
     val backupDeviceName: String = Build.MODEL ?: "DxVoice-IME",
     val backupTreeUri: String = "",
     val uiLanguage: AppUiLanguage = AppUiLanguage.SYSTEM,
@@ -185,6 +187,7 @@ class VoiceImePrefs(context: Context) {
             floatingBallInnerY = prefs.getInt(KEY_FLOATING_INNER_Y, 520),
             floatingBallAutoDisabled = prefs.getBoolean(KEY_FLOATING_AUTO_DISABLED, false),
             floatingA11yNoticeDismissed = prefs.getBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, false),
+            contactNameHintsEnabled = prefs.getBoolean(KEY_CONTACT_NAME_HINTS, false),
             backupDeviceName = prefs.getString(KEY_BACKUP_DEVICE_NAME, Build.MODEL ?: "DxVoice-IME")
                 ?.ifBlank { Build.MODEL ?: "DxVoice-IME" } ?: "DxVoice-IME",
             backupTreeUri = prefs.getString(KEY_BACKUP_TREE_URI, "") ?: "",
@@ -236,6 +239,7 @@ class VoiceImePrefs(context: Context) {
             .putInt(KEY_FLOATING_INNER_Y, updated.floatingBallInnerY)
             .putBoolean(KEY_FLOATING_AUTO_DISABLED, updated.floatingBallAutoDisabled)
             .putBoolean(KEY_FLOATING_A11Y_NOTICE_DISMISSED, updated.floatingA11yNoticeDismissed)
+            .putBoolean(KEY_CONTACT_NAME_HINTS, updated.contactNameHintsEnabled)
             .putString(KEY_BACKUP_DEVICE_NAME, updated.backupDeviceName)
             .putString(KEY_BACKUP_TREE_URI, updated.backupTreeUri)
             .putString(KEY_UI_LANGUAGE, updated.uiLanguage.name)
@@ -295,6 +299,7 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_FLOATING_BALL_ENABLED = "floating_ball_enabled"
         private const val KEY_FLOATING_AUTO_DISABLED = "floating_ball_auto_disabled"
         private const val KEY_FLOATING_A11Y_NOTICE_DISMISSED = "floating_a11y_notice_dismissed"
+        private const val KEY_CONTACT_NAME_HINTS = "contact_name_hints_enabled"
         private const val KEY_FLOATING_BALL_ALPHA = "floating_ball_alpha"
         private const val KEY_FLOATING_OUTER_X = "floating_ball_outer_x"
         private const val KEY_FLOATING_OUTER_Y = "floating_ball_outer_y"

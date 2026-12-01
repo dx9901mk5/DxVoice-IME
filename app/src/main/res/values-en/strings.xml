@@ -378,4 +378,10 @@
     <string name="words_export_ok">Common words exported</string>
     <string name="words_import_ok">Imported %1$d new words and %2$d new rules</string>
     <string name="words_import_fail">Import failed: %1$s</string>
+    <string name="contacts_hint_title">Contact name recognition</string>
+    <string name="contacts_hint_sub">Helps voice recognition get your contacts\' names right. Requires Android 13+ and on-device system recognition (not used with the 160ms streaming pack).</string>
+    <string name="contacts_disclosure_title">Read contact names</string>
+    <string name="contacts_disclosure_body">When enabled, DxVoice-IME reads the display names of your contacts (no phone numbers, emails or other fields) and uses them as hints for on-device speech recognition so names are recognized correctly.\n\nNames are kept in memory only. They are never saved, included in backups or exports, or sent to the developer or any cloud service. You can turn this off at any time.</string>
+    <string name="contacts_disclosure_agree">Agree and continue</string>
+    <string name="contacts_hint_denied">Contacts permission was not granted. You can enable it in the system app permission settings.</string>
 </resources>

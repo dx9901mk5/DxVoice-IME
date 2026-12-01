@@ -378,4 +378,10 @@
     <string name="words_export_ok">常用詞庫已匯出</string>
     <string name="words_import_ok">匯入完成：新增詞彙 %1$d 個、替換規則 %2$d 條</string>
     <string name="words_import_fail">匯入失敗：%1$s</string>
+    <string name="contacts_hint_title">聯絡人姓名辨識</string>
+    <string name="contacts_hint_sub">讓語音辨識更容易認出聯絡人姓名。需 Android 13 以上，且使用裝置端系統辨識（使用 160ms 串流語音包時不適用）。</string>
+    <string name="contacts_disclosure_title">讀取聯絡人姓名</string>
+    <string name="contacts_disclosure_body">開啟後，DxVoice-IME 會讀取您聯絡人的「顯示名稱」（不讀電話、Email 或其他欄位），作為裝置端語音辨識的提示詞，讓姓名更容易辨識正確。\n\n姓名只暫存在記憶體，不會儲存、不會寫入備份或詞庫匯出、不會傳送到開發者或雲端服務。您可隨時關閉。</string>
+    <string name="contacts_disclosure_agree">同意並授權</string>
+    <string name="contacts_hint_denied">未取得聯絡人權限，可到系統的 App 權限設定中開啟。</string>
 </resources>
