@@ -25,7 +25,9 @@ data class CustomDictionaryState(
     val learnedPhrases: List<LearnedPhrase> = emptyList(),
     val blockedPhrases: List<String> = emptyList(),
     val autoLearnEnabled: Boolean = true,
-    val useAsHintsEnabled: Boolean = true
+    val useAsHintsEnabled: Boolean = true,
+    /** 自定義詞彙自動作為同音替換規則。 */
+    val autoHomophoneEnabled: Boolean = true
 )
 
 /**
@@ -100,7 +102,8 @@ class CustomDictionaryStore(context: Context) {
             learnedPhrases = learned.sortedByDescending { it.count * 10_000L + (it.lastUsedAt / 100_000L) },
             blockedPhrases = blocked,
             autoLearnEnabled = root.optBoolean("autoLearnEnabled", true),
-            useAsHintsEnabled = root.optBoolean("useAsHintsEnabled", true)
+            useAsHintsEnabled = root.optBoolean("useAsHintsEnabled", true),
+            autoHomophoneEnabled = root.optBoolean("autoHomophoneEnabled", true)
         )
     }
 
@@ -178,6 +181,7 @@ class CustomDictionaryStore(context: Context) {
         return JSONObject().apply {
             put("autoLearnEnabled", s.autoLearnEnabled)
             put("useAsHintsEnabled", s.useAsHintsEnabled)
+            put("autoHomophoneEnabled", s.autoHomophoneEnabled)
             put("customWords", JSONArray(s.customWords))
             put(
                 "replacements",
@@ -211,6 +215,10 @@ class CustomDictionaryStore(context: Context) {
 
     fun setUseAsHintsEnabled(enabled: Boolean) {
         saveState(_state.value.copy(useAsHintsEnabled = enabled))
+    }
+
+    fun setAutoHomophoneEnabled(enabled: Boolean) {
+        saveState(_state.value.copy(autoHomophoneEnabled = enabled))
     }
 
     fun addCustomWordsBulk(raw: String) {
@@ -306,6 +314,10 @@ class CustomDictionaryStore(context: Context) {
                     out = out.replace(item.sourceWord, item.phrase)
                 }
             }
+        }
+        // 3. 自定義詞彙的同音／大小寫自動校正（手動規則已先套用）
+        if (cur.autoHomophoneEnabled) {
+            out = HomophoneReplacer.apply(out, cur.customWords)
         }
         return out
     }

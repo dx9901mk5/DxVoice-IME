@@ -145,6 +145,25 @@ fun DictionarySettingsSection(
                     Text(stringResource(R.string.dict_words_add_btn))
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.dict_homophone_title), fontWeight = FontWeight.Medium)
+                        Text(
+                            stringResource(R.string.dict_homophone_sub),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = state.autoHomophoneEnabled,
+                        onCheckedChange = { dictionaryStore.setAutoHomophoneEnabled(it) }
+                    )
+                }
+
                 if (state.customWords.isNotEmpty()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

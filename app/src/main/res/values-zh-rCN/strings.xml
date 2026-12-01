@@ -380,7 +380,7 @@
     <string name="words_import_fail">导入失败：%1$s</string>
     <string name="voiceprint_streaming_note">注意：开启声纹锁后不会边说边出字，必须整段说完、声纹比对通过后才一次出字。</string>
     <string name="model_limits_title">模型生效限制</string>
-    <string name="model_limits_body">• 边说边出字：需开启“即时预览”；声纹锁开启时停用。\n• 中英混说：下载 160ms 中英串流语音包后支持最佳；系统识别的混说能力依手机而定。\n• 自动标点：默认开启，不需任何润色模型。\n• Gemini／本地 Qwen／自定义模型润色与翻译：本次更新后默认关闭，需要时自行开启。\n• 自定义词汇作为识别提示：需开启“词库与惯用语作为依据”、Android 13 以上的设备端系统识别；使用 160ms 串流包时不适用（替换规则则一律有效）。</string>
+    <string name="model_limits_body">• 边说边出字：需开启“即时预览”；声纹锁开启时停用。\n• 中英混说：下载 160ms 中英串流语音包后支持最佳；系统识别的混说能力依手机而定。\n• 自动标点：默认开启，不需任何润色模型。\n• Gemini／本地 Qwen／自定义模型润色与翻译：本次更新后默认关闭，需要时自行开启。\n• 自定义词汇作为识别提示：需开启“词库与惯用语作为依据”、Android 13 以上的设备端系统识别；使用 160ms 串流包时不适用（替换规则则一律有效）。\n• 词汇自动同音替换：所有识别引擎皆有效（中文需 Android 10 以上）。</string>
     <string name="cn_guide_title">国行手机请先完成语音设置</string>
     <string name="cn_guide_body">这台手机内置的语音服务可能无法正常识别。请依序完成：\n\n1. 到 Play 商店安装或更新 Google 的“Speech Recognition and Synthesis（语音识别与合成）”。\n2. 分别为它和 DxVoice-IME 开启全部需要的权限：\n• 麦克风\n• 通知\n• 自启动\n• 关联启动（允许被其他应用唤醒）\n• 允许后台耗电（电池设置选“无限制”）\n\n这些权限只能由您自己在系统设置中开启；各品牌的名称与位置略有不同，通常在“应用信息”或手机管家里。</string>
     <string name="cn_guide_btn_store">到 Play 商店安装 Google 语音服务</string>
@@ -388,4 +388,6 @@
     <string name="cn_guide_btn_app_perm">打开 DxVoice-IME 的权限页</string>
     <string name="cn_guide_btn_battery">电池耗电设置</string>
     <string name="cn_guide_open">查看设置步骤</string>
+    <string name="dict_homophone_title">词汇自动同音替换</string>
+    <string name="dict_homophone_sub">识别成同音字时自动换成词库写法（例：王晓明 → 王小明），160ms 串流也有效。中文需 Android 10 以上；两字词需声调相同。若常把正常词语换错，请移除该词或关闭。</string>
 </resources>
