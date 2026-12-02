@@ -47,6 +47,8 @@ data class VoiceImeConfig(
     val localLlmEnabled: Boolean = false,
     val activeLanguageTag: String = "zh-TW",
     val targetTranslationLang: String = "",
+    val enabledTranslationTargets: String = "zh-TW,zh-CN,en",
+    val onlinePolishOverrides: String = "",
     val customAsrEndpoint: String = "https://api.groq.com/openai/v1",
     val customAsrModel: String = "whisper-large-v3-turbo",
     val customAsrApiKey: String = "",
@@ -193,6 +195,8 @@ class VoiceImePrefs(context: Context) {
             localLlmEnabled = prefs.getBoolean(KEY_LOCAL_LLM_ENABLED, false),
             activeLanguageTag = prefs.getString(KEY_ACTIVE_LANG, "zh-TW") ?: "zh-TW",
             targetTranslationLang = prefs.getString(KEY_TARGET_TRANSLATION, "") ?: "",
+            enabledTranslationTargets = prefs.getString(KEY_TRANSLATION_TARGETS, "zh-TW,zh-CN,en") ?: "zh-TW,zh-CN,en",
+            onlinePolishOverrides = prefs.getString(KEY_ONLINE_POLISH_OVERRIDES, "") ?: "",
             customAsrEndpoint = prefs.getString(KEY_CUSTOM_ASR_ENDPOINT, "https://api.groq.com/openai/v1")
                 ?.ifBlank { "https://api.groq.com/openai/v1" } ?: "https://api.groq.com/openai/v1",
             customAsrModel = prefs.getString(KEY_CUSTOM_ASR_MODEL, "whisper-large-v3-turbo")
@@ -249,6 +253,8 @@ class VoiceImePrefs(context: Context) {
             .putBoolean(KEY_LOCAL_LLM_ENABLED, updated.localLlmEnabled)
             .putString(KEY_ACTIVE_LANG, updated.activeLanguageTag)
             .putString(KEY_TARGET_TRANSLATION, updated.targetTranslationLang)
+            .putString(KEY_TRANSLATION_TARGETS, updated.enabledTranslationTargets)
+            .putString(KEY_ONLINE_POLISH_OVERRIDES, updated.onlinePolishOverrides)
             .putString(KEY_CUSTOM_ASR_ENDPOINT, updated.customAsrEndpoint)
             .putString(KEY_CUSTOM_ASR_MODEL, updated.customAsrModel)
             .putString(KEY_CUSTOM_ASR_KEY, updated.customAsrApiKey)
@@ -314,6 +320,8 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_LOCAL_LLM_ENABLED = "local_llm_enabled"
         private const val KEY_ACTIVE_LANG = "active_language_tag"
         private const val KEY_TARGET_TRANSLATION = "target_translation_lang"
+        private const val KEY_TRANSLATION_TARGETS = "enabled_translation_targets"
+        private const val KEY_ONLINE_POLISH_OVERRIDES = "online_polish_overrides"
         private const val KEY_CUSTOM_ASR_ENDPOINT = "custom_asr_endpoint"
         private const val KEY_CUSTOM_ASR_MODEL = "custom_asr_model"
         private const val KEY_CUSTOM_ASR_KEY = "custom_asr_key"

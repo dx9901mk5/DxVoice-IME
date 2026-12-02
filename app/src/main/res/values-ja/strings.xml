@@ -383,4 +383,12 @@
     <string name="cn_guide_open">設定手順を表示</string>
     <string name="dict_homophone_title">単語の同音自動置換</string>
     <string name="dict_homophone_sub">同じ読みの中国語の漢字を登録した表記に置き換え、英単語の大文字小文字と空白も補正します。160ms パックでも有効です。中国語は Android 10 以上が必要です。誤って置き換わる場合は単語を削除するかオフにしてください。</string>
+    <string name="trans_targets_title">翻訳先の言語</string>
+    <string name="trans_targets_desc">チェックした言語が、キーボードの翻訳ボタンで「原文」の次に順番に切り替わります（初期値：繁体字中国語・簡体字中国語・英語）。タイ語・ベトナム語など対応するすべての言語を追加できます。オンライン時は Gemini／カスタム LLM が校正・句読点・翻訳を一度に行い、オフライン時は元の言語で校正後、ダウンロード済みの翻訳パックで翻訳し、翻訳先に合わせて句読点を整えます。オフライン翻訳には言語パック（各約 30MB）の事前ダウンロードが必要です。</string>
+    <string name="trans_targets_download">選択した言語パックをダウンロード（オフライン用）</string>
+    <string name="trans_targets_downloading">ダウンロード中…</string>
+    <string name="trans_targets_done">言語パックの準備ができました。オフラインでも翻訳できます。</string>
+    <string name="trans_targets_fail">%1$s 件の言語パックのダウンロードに失敗しました。ネットワークを確認して再試行してください。</string>
+    <string name="trans_online_title">オンラインで校正する言語</string>
+    <string name="trans_online_desc">タイ語・ベトナム語など、オフラインモデルでは校正が難しい言語は、Gemini 校正がオフでも自動的にオンラインモデル（Gemini またはサードパーティ API キー）で校正・翻訳します。言語をタップして切り替え：☁ あり＝オンライン校正、なし＝オフライン翻訳。ネット接続や API キーがない場合はオフライン翻訳に戻ります。</string>
 </resources>

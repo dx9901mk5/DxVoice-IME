@@ -821,9 +821,39 @@ class PixelVoiceImeService : InputMethodService() {
 
         // 先出字、後補標點：AI 修潤要花時間時，先把辨識文字送出，修潤完成再替換（翻譯模式除外）
         val canQuickCommit = config.targetTranslationLang.isBlank()
+        // 目標語言設為「線上潤稿」（如泰語）時，即使沒開 Gemini 潤稿也自動改走線上模型
+        val forceOnline = LocalTranslator.prefersOnlinePolish(config.targetTranslationLang, config.onlinePolishOverrides)
 
         activePolishJob = serviceScope.launch {
-            if (config.geminiPolishEnabled && hasApiKey) {
+            if (customLlmReady(config)) {
+                val quickCustom = if (canQuickCommit) quickCommitRaw(cleanRaw) else null
+                val customOut = polishWithCustomLlm(cleanRaw, config)
+                if (customOut != null) {
+                    commitAndMaybeReturn(
+                        rawText = cleanRaw,
+                        finalText = customOut,
+                        wasAiPolished = true,
+                        quickCommit = quickCustom
+                    )
+                    return@launch
+                }
+                // 自訂端點失敗：沿用下方 Gemini／本機流程（已送出的原文保留，之後會被取代）
+                if (quickCustom != null) {
+                    val finalFallback = LocalTextPolisher.polish(
+                        rawText = cleanRaw,
+                        languageTag = config.activeLanguageTag,
+                        autoPunctuation = config.autoPunctuation,
+                        removeFillers = config.removeFillerWords,
+                        applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled,
+                        punctuationModel = app.localSherpaAsrEngine.getPunctuationModel(),
+                        polisherHelper = app.geminiPolisher
+                    )
+                    val translated = applyTranslationIfNeeded(finalFallback, config.activeLanguageTag, config.targetTranslationLang, hasApiKey)
+                    commitAndMaybeReturn(cleanRaw, translated, false, quickCustom)
+                    return@launch
+                }
+            }
+            if ((config.geminiPolishEnabled || forceOnline) && hasApiKey) {
                 sessionState.value = VoiceSessionState.Polishing(
                     rawText = cleanRaw,
                     statusText = "Gemini 修正語意與標點中…"
@@ -836,6 +866,9 @@ class PixelVoiceImeService : InputMethodService() {
                 } else ""
                 val quick = if (canQuickCommit) quickCommitRaw(cleanRaw) else null
 
+                val aiTargetName = if (config.targetTranslationLang.isNotBlank()) {
+                    LocalTranslator.findTarget(config.targetTranslationLang).fullName
+                } else ""
                 val result = app.geminiPolisher.polishTranscript(
                     rawText = cleanRaw,
                     languageTag = config.activeLanguageTag,
@@ -843,7 +876,8 @@ class PixelVoiceImeService : InputMethodService() {
                     afterCursor = afterCursor,
                     autoPunctuation = config.autoPunctuation,
                     removeFillers = config.removeFillerWords,
-                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints(),
+                    targetLanguageName = aiTargetName
                 )
                 val polished = when (result) {
                     is GeminiResult.Success -> result.data.ifBlank { cleanRaw }
@@ -859,7 +893,12 @@ class PixelVoiceImeService : InputMethodService() {
                         )
                     }
                 }
-                val finalText = applyTranslationIfNeeded(polished, config.activeLanguageTag, config.targetTranslationLang, hasApiKey)
+                // Gemini 已在同一次呼叫中翻譯並修潤，不必再翻一次
+                val finalText = if (result is GeminiResult.Success && aiTargetName.isNotBlank()) {
+                    polished
+                } else {
+                    applyTranslationIfNeeded(polished, config.activeLanguageTag, config.targetTranslationLang, hasApiKey)
+                }
                 commitAndMaybeReturn(
                     rawText = cleanRaw,
                     finalText = finalText,
@@ -1148,7 +1187,17 @@ class PixelVoiceImeService : InputMethodService() {
             }
 
             var wasAiPolished = false
-            var polished = if (config.geminiPolishEnabled && hasApiKey) {
+            var translatedByAi = false
+            val sherpaTargetName = if (config.targetTranslationLang.isNotBlank()) {
+                LocalTranslator.findTarget(config.targetTranslationLang).fullName
+            } else ""
+            val customPolished = polishWithCustomLlm(rawText, config)
+            if (customPolished != null) {
+                wasAiPolished = true
+                translatedByAi = sherpaTargetName.isNotBlank()
+            }
+            val sherpaForceOnline = LocalTranslator.prefersOnlinePolish(config.targetTranslationLang, config.onlinePolishOverrides)
+            var polished = if (customPolished != null) customPolished else if ((config.geminiPolishEnabled || sherpaForceOnline) && hasApiKey) {
                 sessionState.value = VoiceSessionState.Polishing(
                     rawText = rawText,
                     statusText = "Gemini 修正語意與標點中…"
@@ -1167,11 +1216,13 @@ class PixelVoiceImeService : InputMethodService() {
                         afterCursor = afterCursor,
                         autoPunctuation = config.autoPunctuation,
                         removeFillers = config.removeFillerWords,
-                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints(),
+                        targetLanguageName = sherpaTargetName
                     )
                 ) {
                     is GeminiResult.Success -> {
                         wasAiPolished = true
+                        translatedByAi = sherpaTargetName.isNotBlank()
                         res.data.ifBlank { rawText }
                     }
                     is GeminiResult.Error -> null
@@ -1213,12 +1264,16 @@ class PixelVoiceImeService : InputMethodService() {
                 )
             }
 
-            val finalText = applyTranslationIfNeeded(
-                text = polished,
-                sourceTag = config.activeLanguageTag,
-                targetCode = config.targetTranslationLang,
-                hasApiKey = hasApiKey
-            )
+            val finalText = if (translatedByAi) {
+                polished
+            } else {
+                applyTranslationIfNeeded(
+                    text = polished,
+                    sourceTag = config.activeLanguageTag,
+                    targetCode = config.targetTranslationLang,
+                    hasApiKey = hasApiKey
+                )
+            }
 
             commitAndMaybeReturn(
                 rawText = rawText,
@@ -1226,6 +1281,40 @@ class PixelVoiceImeService : InputMethodService() {
                 wasAiPolished = wasAiPolished
             )
         }
+    }
+
+    private fun customLlmReady(config: com.dx9901mk5.pixelvoiceime.data.VoiceImeConfig): Boolean =
+        config.customLlmEnabled && config.customLlmEndpoint.isNotBlank()
+
+    /** 第三方 API（OpenAI 相容端點）潤稿；有目標語言時同一次呼叫完成翻譯。失敗回傳 null。 */
+    private suspend fun polishWithCustomLlm(
+        rawText: String,
+        config: com.dx9901mk5.pixelvoiceime.data.VoiceImeConfig
+    ): String? {
+        if (!customLlmReady(config)) return null
+        sessionState.value = VoiceSessionState.Polishing(
+            rawText = rawText,
+            statusText = "正在透過自訂 LLM 端點修潤…"
+        )
+        val targetName = if (config.targetTranslationLang.isNotBlank()) {
+            LocalTranslator.findTarget(config.targetTranslationLang).fullName
+        } else ""
+        val res = app.openAiClient.polishOrTranslateText(
+            text = rawText,
+            endpoint = config.customLlmEndpoint,
+            model = config.customLlmModel,
+            apiKey = config.customLlmApiKey,
+            languageTag = config.activeLanguageTag,
+            autoPunctuation = config.autoPunctuation,
+            removeFillers = config.removeFillerWords,
+            targetTranslationName = targetName,
+            referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+        )
+        if (res !is GeminiResult.Success) return null
+        val out = res.data.ifBlank { return null }
+        return if (targetName.isBlank()) {
+            app.geminiPolisher.normalizeClausePunctuation(out, config.activeLanguageTag)
+        } else out
     }
 
     private suspend fun applyTranslationIfNeeded(
@@ -1707,11 +1796,12 @@ class PixelVoiceImeService : InputMethodService() {
     }
 
     private fun cycleTargetTranslation() {
-        val options = LocalTranslator.targets
-        val current = app.prefs.config.value.targetTranslationLang
-        val idx = options.indexOfFirst { it.code == current }.let { if (it < 0) 0 else it }
-        val next = options[(idx + 1) % options.size]
-        app.prefs.update { it.copy(targetTranslationLang = next.code) }
+        val cfg = app.prefs.config.value
+        val order = LocalTranslator.cycleOrder(cfg.enabledTranslationTargets)
+        val current = LocalTranslator.normalizeCode(cfg.targetTranslationLang)
+        val idx = order.indexOf(current).let { if (it < 0) 0 else it }
+        val next = order[(idx + 1) % order.size]
+        app.prefs.update { it.copy(targetTranslationLang = next) }
     }
 
     private fun cycleActiveLanguage() {

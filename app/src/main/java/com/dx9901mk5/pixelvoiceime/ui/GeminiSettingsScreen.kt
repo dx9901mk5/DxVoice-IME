@@ -96,6 +96,8 @@ fun GeminiSettingsScreen(
     ) {
         ModelLimitsCard()
 
+        TranslationTargetsCard(prefs)
+
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)

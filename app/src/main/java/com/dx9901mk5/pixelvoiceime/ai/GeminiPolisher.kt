@@ -42,7 +42,8 @@ class GeminiPolisher(
         afterCursor: String = "",
         autoPunctuation: Boolean = true,
         removeFillers: Boolean = true,
-        referenceHints: String = ""
+        referenceHints: String = "",
+        targetLanguageName: String = ""
     ): GeminiResult<String> {
         val cleanInput = rawText.trim()
         if (cleanInput.isBlank()) return GeminiResult.Success("")
@@ -64,6 +65,9 @@ class GeminiPolisher(
                 appendLine("- 修飾依據／個人詞庫（僅作同音字與專有名詞拼寫參考，嚴禁插入未說出的詞）：")
                 appendLine(referenceHints)
             }
+            if (targetLanguageName.isNotBlank()) {
+                appendLine("- 修正完成後，請直接將結果翻譯成「$targetLanguageName」，只輸出該語言的文字，並使用該語言慣用的標點與書寫習慣。")
+            }
             appendLine("- 嚴格規則：只輸出修正後的最終文字本身，不要加任何解釋、引號、前綴或 Markdown。")
             if (beforeCursor.isNotBlank() || afterCursor.isNotBlank()) {
                 appendLine()
@@ -77,7 +81,7 @@ class GeminiPolisher(
         }
 
         val result = generateText(prompt = prompt, maxOutputTokens = 512)
-        return if (autoPunctuation && result is GeminiResult.Success) {
+        return if (autoPunctuation && targetLanguageName.isBlank() && result is GeminiResult.Success) {
             GeminiResult.Success(normalizeClausePunctuation(result.data, languageTag))
         } else {
             result
@@ -256,6 +260,8 @@ class GeminiPolisher(
         val isCjk = languageTag.startsWith("zh", ignoreCase = true) ||
             languageTag.startsWith("ja", ignoreCase = true) ||
             languageTag.startsWith("yue", ignoreCase = true)
+        // 泰文、寮文、高棉文、緬甸文不使用句尾標點
+        if (listOf("th", "lo", "km", "my").any { languageTag.equals(it, true) || languageTag.startsWith("$it-", true) }) return body
         return if (isCjk) {
             body + detectCjkEndingPunctuation(body)
         } else {

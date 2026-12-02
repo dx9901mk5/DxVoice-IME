@@ -383,4 +383,12 @@
     <string name="cn_guide_open">查看设置步骤</string>
     <string name="dict_homophone_title">词汇自动同音替换</string>
     <string name="dict_homophone_sub">识别成同音字时自动换成词库写法（例：王晓明 → 王小明），160ms 串流也有效。中文需 Android 10 以上；两字词需声调相同。若常把正常词语换错，请移除该词或关闭。</string>
+    <string name="trans_targets_title">翻译目标语言</string>
+    <string name="trans_targets_desc">勾选后，键盘上的“译”按钮会在“原文”与你勾选的语言之间循环（默认：繁体中文、简体中文、英文），可加入泰语、越南语等所有支持的语言。联网时由 Gemini／自定义 LLM 一次完成润色、标点与翻译；离线时先在原语言润色，再用已下载的离线翻译语言包翻译，并按目标语言调整标点。离线翻译需先下载语言包（每种约 30MB）。</string>
+    <string name="trans_targets_download">下载已勾选语言包（离线用）</string>
+    <string name="trans_targets_downloading">下载中…</string>
+    <string name="trans_targets_done">语言包已就绪，离线也能翻译。</string>
+    <string name="trans_targets_fail">有 %1$s 个语言包下载失败，请确认网络后再试。</string>
+    <string name="trans_online_title">线上润色的语言</string>
+    <string name="trans_online_desc">泰语、越南语等离线模型润色效果不好的语言，默认自动改用线上模型（Gemini 或你设置的第三方 API key）润色并翻译，即使没开启 Gemini 润色也会自动使用。点选语言可切换：有 ☁ ＝ 线上润色，没有 ＝ 离线翻译。没网络或没设置 API key 时，会自动退回离线翻译。</string>
 </resources>

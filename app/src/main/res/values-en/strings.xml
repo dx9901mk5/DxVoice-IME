@@ -383,4 +383,12 @@
     <string name="cn_guide_open">Show setup steps</string>
     <string name="dict_homophone_title">Auto-correct to your words</string>
     <string name="dict_homophone_sub">Replaces sound-alike Chinese characters with your spelling, and fixes case and spacing of English words (dx voice → DxVoice). Works with the 160ms pack too. Chinese needs Android 10+. Remove a word or turn this off if it replaces normal text.</string>
+    <string name="trans_targets_title">Translation target languages</string>
+    <string name="trans_targets_desc">Checked languages are what the keyboard\'s translate button cycles through, after Original (default: Traditional Chinese, Simplified Chinese, English). You can add any supported language, such as Thai or Vietnamese. Online, Gemini or your custom LLM polishes, punctuates and translates in one pass. Offline, text is polished in the source language, then translated with the downloaded offline packs and punctuation is adjusted for the target language. Offline translation needs each language pack downloaded first (about 30MB each).</string>
+    <string name="trans_targets_download">Download selected packs (for offline)</string>
+    <string name="trans_targets_downloading">Downloading…</string>
+    <string name="trans_targets_done">Language packs are ready. Translation works offline.</string>
+    <string name="trans_targets_fail">%1$s language pack(s) failed to download. Check your network and try again.</string>
+    <string name="trans_online_title">Languages polished online</string>
+    <string name="trans_online_desc">For languages the offline model handles poorly, such as Thai or Vietnamese, polish and translation automatically go online (Gemini or your third-party API key), even if Gemini polish is off. Tap a language to toggle: ☁ means online polish, no cloud means offline translation. Without a connection or an API key it falls back to offline translation.</string>
 </resources>
