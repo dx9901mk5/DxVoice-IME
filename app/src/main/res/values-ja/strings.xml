@@ -174,6 +174,8 @@
     <string name="local_llm_ready">Qwen2.5 0.5B 準備完了 (%1$d MB · %2$s)</string>
     <string name="local_llm_remove">モデル削除</string>
     <string name="local_llm_retry">Qwen2.5 0.5B を再ダウンロード</string>
+    <string name="local_llm_gemma_title">Gemma 3n E2B（近日公開・Qwen 0.5B とどちらか一方を推奨）</string>
+    <string name="local_llm_gemma_desc">約140言語に対応し、タイ語・ベトナム語もオフラインで翻訳・句読点補正できます。約2～3GB、8GB以上のRAM推奨。任意ダウンロードで Qwen 0.5B と置き換えます。まだ利用できません。</string>
     <string name="dict_pro_locked_title">カスタム辞書・0ms 置換・自動学習（Pro）</string>
     <string name="dict_pro_locked_desc">DxVoice-IME Pro にアップグレードすると、専用単語登録、即時置換ルール、常用表現の自動学習が解放されます。</string>
     <string name="dict_pro_unlock_btn">Pro カスタム辞書を解放</string>

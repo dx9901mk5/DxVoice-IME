@@ -221,6 +221,16 @@ fun GeminiSettingsScreen(
                             }
                         }
                     }
+                    Text(
+                        text = stringResource(R.string.local_llm_gemma_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(R.string.local_llm_gemma_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
