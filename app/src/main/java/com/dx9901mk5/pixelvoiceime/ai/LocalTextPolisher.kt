@@ -280,7 +280,25 @@ object LocalTextPolisher {
             text = toTraditionalTaiwan(text, applyTaiwanTypoFix)
         }
 
-        return text.trim()
+        return toHalfWidthAscii(text.trim())
+    }
+
+    /**
+     * 把全形英數字與常見符號（ＡＢＣ、ａｂｃ、０１２、＠＃＆＋＿％＄＝／）轉成半形。
+     * 中文全形標點（，。？！、：；）不動。離線辨識模型偶爾會輸出全形英文，一律在這裡統一。
+     */
+    fun toHalfWidthAscii(input: String): String {
+        if (input.none { it in '\uFF01'..'\uFF5E' || it == '\u3000' }) return input
+        val keep = "，。？！、：；．－～（）［］｛｝「」『』"
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            when {
+                ch == '\u3000' -> sb.append(' ')
+                ch in '\uFF01'..'\uFF5E' && ch !in keep -> sb.append((ch.code - 0xFEE0).toChar())
+                else -> sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     fun toTraditionalTaiwan(input: String, applyTaiwanTypoFix: Boolean = true): String {

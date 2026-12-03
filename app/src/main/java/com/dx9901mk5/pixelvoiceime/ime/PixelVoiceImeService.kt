@@ -1141,7 +1141,7 @@ class PixelVoiceImeService : InputMethodService() {
         } else {
             rawText
         }
-        return app.customDictionaryStore.applyReplacements(converted).trim()
+        return LocalTextPolisher.toHalfWidthAscii(app.customDictionaryStore.applyReplacements(converted)).trim()
     }
 
     private fun joinStreamedClauses(clauses: List<String>, languageTag: String): String {
@@ -1463,7 +1463,7 @@ class PixelVoiceImeService : InputMethodService() {
         } else {
             finalText
         }
-        val replacedText = app.customDictionaryStore.applyReplacements(convertedText)
+        val replacedText = LocalTextPolisher.toHalfWidthAscii(app.customDictionaryStore.applyReplacements(convertedText))
         return if (config.autoPunctuation) {
             app.geminiPolisher.ensureEndingPunctuation(
                 replacedText,
@@ -1513,7 +1513,7 @@ class PixelVoiceImeService : InputMethodService() {
         } else {
             finalText
         }
-        val replacedText = app.customDictionaryStore.applyReplacements(convertedText)
+        val replacedText = LocalTextPolisher.toHalfWidthAscii(app.customDictionaryStore.applyReplacements(convertedText))
         // Every polish path (Gemini / Qwen / custom LLM / local rules) must end with 。？！ when auto punctuation is on
         val polishedOutput = if (config.autoPunctuation) {
             app.geminiPolisher.ensureEndingPunctuation(
