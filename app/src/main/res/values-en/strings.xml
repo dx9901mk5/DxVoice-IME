@@ -389,6 +389,7 @@
     <string name="trans_targets_downloading">Downloading…</string>
     <string name="trans_targets_done">Language packs are ready. Translation works offline.</string>
     <string name="trans_targets_fail">%1$s language pack(s) failed to download. Check your network and try again.</string>
+    <string name="trans_targets_missing">%1$d selected language(s) have no offline pack yet (about 30 MB each). Tap the button below to download, or offline translation will not work.</string>
     <string name="trans_online_title">Languages polished online</string>
     <string name="trans_online_desc">For languages the offline model handles poorly, such as Thai or Vietnamese, polish and translation automatically go online (Gemini or your third-party API key), even if Gemini polish is off. Tap a language to toggle: ☁ means online polish, no cloud means offline translation. Without a connection or an API key it falls back to offline translation.</string>
 </resources>

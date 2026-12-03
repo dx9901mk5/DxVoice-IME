@@ -691,8 +691,14 @@ class PixelVoiceImeService : InputMethodService() {
                 }
 
                 override fun onFinal(text: String) {
+                    if (text.isBlank()) {
+                        // 全部內容都已分段定稿，沒有剩餘文字
+                        currentInputConnection?.finishComposingText()
+                    }
                     processTranscript(text)
                 }
+
+                override fun onSegmentFinal(text: String): Boolean = commitSpeechSegment(text)
 
                 override fun onError(code: Int, message: String) {
                     val boundSvc = speechEngine.lastBoundServiceComponent
@@ -1432,6 +1438,37 @@ class PixelVoiceImeService : InputMethodService() {
                 }
             }
         }
+    }
+
+    /**
+     * 分段定稿：長句說話中出現停頓、系統辨識回報一段完成時，立刻把這段（繁轉、詞庫、半形）定稿送進輸入框，
+     * 之後只需對最後一段做 AI 修潤，整體出字更快。翻譯模式需要完整句子，不分段。
+     * @return true 代表已定稿送出
+     */
+    private fun commitSpeechSegment(segment: String): Boolean {
+        val config = app.prefs.config.value
+        if (config.targetTranslationLang.isNotBlank()) return false
+        val clean = segment.trim().trimEnd('，', '。', '？', '！', ',', '.', '?', '!', '、', ' ')
+        if (clean.length < 6) return false
+        val ic = currentInputConnection ?: return false
+        checkPendingUserCorrection()
+        val converted = if (
+            !config.activeLanguageTag.startsWith("zh-CN", ignoreCase = true) &&
+            (config.activeLanguageTag.startsWith("zh", ignoreCase = true) ||
+                config.activeLanguageTag.startsWith("yue", ignoreCase = true))
+        ) {
+            LocalTextPolisher.toTraditionalTaiwan(clean, applyTaiwanTypoFix = config.localTaiwanTypoFixEnabled)
+        } else {
+            clean
+        }
+        val body = LocalTextPolisher.toHalfWidthAscii(app.customDictionaryStore.applyReplacements(converted)).trim()
+        if (body.isBlank()) return false
+        val isCjk = config.activeLanguageTag.startsWith("zh", ignoreCase = true) ||
+            config.activeLanguageTag.startsWith("yue", ignoreCase = true) ||
+            config.activeLanguageTag.startsWith("ja", ignoreCase = true)
+        // 取代目前的組字文字（含這段的即時預覽）
+        ic.commitText(if (isCjk) "$body，" else "$body, ", 1)
+        return true
     }
 
     /** 先送出的原始文字（先出字、後補標點）。 */

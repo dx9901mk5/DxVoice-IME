@@ -119,6 +119,14 @@ fun TranslationTargetsCard(prefs: VoiceImePrefs) {
                     }
                 }
             }
+            val missing = enabled.count { !isReady(it) }
+            if (missing > 0 && status == null) {
+                Text(
+                    text = stringResource(R.string.trans_targets_missing, missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             OutlinedButton(
                 enabled = !busy && enabled.isNotEmpty(),
                 onClick = {

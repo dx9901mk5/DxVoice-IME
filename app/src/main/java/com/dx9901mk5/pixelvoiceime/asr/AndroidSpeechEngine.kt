@@ -27,6 +27,12 @@ class AndroidSpeechEngine(
         fun onAmplitude(normalized: Float)
         fun onPartial(text: String)
         fun onFinal(text: String)
+
+        /**
+         * 一段話（說話停頓後）辨識完成。回傳 true 代表呼叫端已把這段定稿送進輸入框，
+         * 引擎之後不再重複輸出（分段定稿，長句邊說邊定稿）。預設不處理。
+         */
+        fun onSegmentFinal(text: String): Boolean = false
         fun onError(code: Int, message: String)
     }
 
@@ -38,6 +44,8 @@ class AndroidSpeechEngine(
     private var lastPartialChangeAtMs: Long = 0L
     private val pauseBreakLengths = mutableListOf<Int>()
     private val accumulatedSegments = mutableListOf<String>()
+    /** accumulatedSegments 中已被呼叫端分段定稿的前幾段（不再重複輸出）。 */
+    private var committedSegmentCount = 0
     private var active: Boolean = false
     private var sessionActive: Boolean = false
     private var manualFinishRequested: Boolean = false
@@ -123,6 +131,7 @@ class AndroidSpeechEngine(
         rmsCallbackReceived = false
         transientRetryCount = 0
         accumulatedSegments.clear()
+        committedSegmentCount = 0
         manualFinishRequested = false
         sessionActive = true
         currentCallbacks = callbacks
@@ -157,11 +166,14 @@ class AndroidSpeechEngine(
         sessionActive = false
         active = false
         destroyRecognizer()
-        val joined = accumulatedSegments.joinToString("，").trim()
+        val joined = accumulatedSegments.drop(committedSegmentCount).joinToString("，").trim()
+        val hadCommitted = committedSegmentCount > 0
         accumulatedSegments.clear()
+        committedSegmentCount = 0
+        committedSegmentCount = 0
         lastPartial = ""
         pauseBreakLengths.clear()
-        if (joined.isNotBlank()) {
+        if (joined.isNotBlank() || hadCommitted) {
             callbacks.onFinal(joined)
         } else {
             callbacks.onError(SpeechRecognizer.ERROR_NO_MATCH, "沒有辨識到文字")
@@ -383,8 +395,10 @@ class AndroidSpeechEngine(
                     return
                 }
 
-                if (accumulatedSegments.isNotEmpty()) {
-                    callbacks.onPartial(accumulatedSegments.joinToString("，") + "，")
+                if (withPauses.isNotBlank() && callbacks.onSegmentFinal(withPauses)) {
+                    committedSegmentCount = accumulatedSegments.size
+                } else if (accumulatedSegments.size > committedSegmentCount) {
+                    callbacks.onPartial(accumulatedSegments.drop(committedSegmentCount).joinToString("，") + "，")
                 }
 
                 cancelFinishTimer()
@@ -439,10 +453,11 @@ class AndroidSpeechEngine(
                         lastPartialChangeAtMs = now
                     }
                     lastPartial = text
-                    val prefix = if (accumulatedSegments.isEmpty()) {
+                    val pending = accumulatedSegments.drop(committedSegmentCount)
+                    val prefix = if (pending.isEmpty()) {
                         ""
                     } else {
-                        accumulatedSegments.joinToString("，") + "，"
+                        pending.joinToString("，") + "，"
                     }
                     callbacks.onPartial(prefix + text)
                 }
@@ -548,6 +563,7 @@ class AndroidSpeechEngine(
         cancelFinishTimer()
         mainHandler.removeCallbacksAndMessages(null)
         accumulatedSegments.clear()
+        committedSegmentCount = 0
         currentCallbacks = null
         destroyRecognizer()
     }

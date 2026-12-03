@@ -389,6 +389,7 @@
     <string name="trans_targets_downloading">ダウンロード中…</string>
     <string name="trans_targets_done">言語パックの準備ができました。オフラインでも翻訳できます。</string>
     <string name="trans_targets_fail">%1$s 件の言語パックのダウンロードに失敗しました。ネットワークを確認して再試行してください。</string>
+    <string name="trans_targets_missing">選択した言語のうち %1$d 件はオフライン言語パックが未ダウンロードです（各約30MB）。下のボタンでダウンロードしてください。未ダウンロードだとオフライン翻訳は使えません。</string>
     <string name="trans_online_title">オンラインで校正する言語</string>
     <string name="trans_online_desc">タイ語・ベトナム語など、オフラインモデルでは校正が難しい言語は、Gemini 校正がオフでも自動的にオンラインモデル（Gemini またはサードパーティ API キー）で校正・翻訳します。言語をタップして切り替え：☁ あり＝オンライン校正、なし＝オフライン翻訳。ネット接続や API キーがない場合はオフライン翻訳に戻ります。</string>
 </resources>
