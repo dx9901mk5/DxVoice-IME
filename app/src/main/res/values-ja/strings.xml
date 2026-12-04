@@ -413,4 +413,5 @@
     <string name="gesture_guide_open_fan">扇形ジェスチャーを開く</string>
     <string name="gesture_guide_open_acc">アクセシビリティ設定を開く</string>
     <string name="gesture_guide_not_installed">扇形ジェスチャーがインストールされていません</string>
+    <string name="gemma_folder_hint">コピーしたくない場合：ダウンロードしたファイルを端末のフォルダ %1$s に移動すると自動検出されます（ファイル管理アプリで開けない端末ではインポートボタンを使ってください）。</string>
 </resources>

@@ -73,6 +73,13 @@ fun GeminiSettingsScreen(
     val packStates by app.modelManager.packStates.collectAsState()
     val localLlmState = packStates[VoiceLanguageCatalog.PACK_LOCAL_LLM_QWEN25_05B] ?: PackDownloadState.NotInstalled
     val gemmaState by app.localGemmaEngine.state.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(gemmaState is GemmaState.Importing) {
+        // 使用者把模型檔移進指定資料夾後，自動偵測（匯入中不輪詢）
+        while (gemmaState !is GemmaState.Importing) {
+            if (gemmaState !is GemmaState.Installed) app.localGemmaEngine.refreshState()
+            kotlinx.coroutines.delay(2000)
+        }
+    }
     val gemmaPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
@@ -281,6 +288,11 @@ fun GeminiSettingsScreen(
                             }
                             Text(
                                 text = stringResource(R.string.gemma_steps),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(R.string.gemma_folder_hint, app.localGemmaEngine.externalFolderHint()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

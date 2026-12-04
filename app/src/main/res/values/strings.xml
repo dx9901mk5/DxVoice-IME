@@ -413,4 +413,5 @@
     <string name="gesture_guide_open_fan">開啟扇形多工手勢</string>
     <string name="gesture_guide_open_acc">開啟無障礙設定</string>
     <string name="gesture_guide_not_installed">尚未安裝扇形多工手勢</string>
+    <string name="gemma_folder_hint">或不想複製：把下載好的檔案「移動」到手機資料夾 %1$s，回到這裡會自動偵測（部分手機的檔案管理員打不開此資料夾，請改用右邊按鈕）。</string>
 </resources>

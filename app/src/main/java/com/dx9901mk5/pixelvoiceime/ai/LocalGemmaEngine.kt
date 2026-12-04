@@ -43,12 +43,31 @@ class LocalGemmaEngine(private val context: Context) {
     val state: StateFlow<GemmaState> = _state
 
     init {
+        runCatching { externalDir?.mkdirs() }
         refreshState()
     }
 
-    private fun modelFile(): File? =
-        dir.listFiles()?.firstOrNull { it.isFile && it.name.startsWith("model.") && !it.name.endsWith(".part") }
+    /** 使用者可直接把下載好的模型檔移到這個資料夾（免複製），App 會自動偵測。 */
+    private val externalDir: File? get() = context.getExternalFilesDir("gemma3n")
+
+    private fun modelFile(): File? {
+        val internal = dir.listFiles()
+            ?.firstOrNull { it.isFile && it.name.startsWith("model.") && !it.name.endsWith(".part") }
             ?.takeIf { it.length() >= MIN_VALID_MODEL_BYTES }
+        if (internal != null) return internal
+        return externalDir?.listFiles()
+            ?.firstOrNull {
+                it.isFile && it.length() >= MIN_VALID_MODEL_BYTES &&
+                    it.extension.lowercase(Locale.ROOT) in setOf("task", "litertlm", "bin")
+            }
+    }
+
+    /** 給設定頁顯示的資料夾位置（同時建立資料夾，方便使用者在檔案管理員找到）。 */
+    fun externalFolderHint(): String {
+        val d = externalDir?.also { runCatching { it.mkdirs() } }
+        return d?.absolutePath?.substringAfter("/Android/", "Android/")?.let { "Android/$it" }
+            ?: "Android/data/${context.packageName}/files/gemma3n"
+    }
 
     fun isReady(): Boolean = modelFile() != null
 
@@ -123,6 +142,7 @@ class LocalGemmaEngine(private val context: Context) {
     fun delete() {
         release()
         dir.listFiles()?.forEach { it.delete() }
+        externalDir?.listFiles()?.forEach { if (it.isFile) it.delete() }
         guardPrefs.edit().clear().apply()
         refreshState()
     }

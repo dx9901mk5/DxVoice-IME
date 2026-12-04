@@ -413,4 +413,5 @@
     <string name="gesture_guide_open_fan">打开扇形多任务手势</string>
     <string name="gesture_guide_open_acc">打开无障碍设置</string>
     <string name="gesture_guide_not_installed">尚未安装扇形多任务手势</string>
+    <string name="gemma_folder_hint">或不想复制：把下载好的文件「移动」到手机文件夹 %1$s，回到这里会自动检测（部分手机的文件管理器打不开此文件夹，请改用按钮导入）。</string>
 </resources>

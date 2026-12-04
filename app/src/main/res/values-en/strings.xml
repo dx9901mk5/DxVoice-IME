@@ -413,4 +413,5 @@
     <string name="gesture_guide_open_fan">Open fan gesture app</string>
     <string name="gesture_guide_open_acc">Open accessibility settings</string>
     <string name="gesture_guide_not_installed">Fan gesture app is not installed</string>
+    <string name="gemma_folder_hint">Or skip copying: move the downloaded file into the phone folder %1$s and this page detects it automatically (some file managers cannot open this folder; use the import button then).</string>
 </resources>
