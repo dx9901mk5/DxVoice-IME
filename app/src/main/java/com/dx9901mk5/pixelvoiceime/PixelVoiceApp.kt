@@ -31,6 +31,8 @@ class PixelVoiceApp : Application() {
         private set
     lateinit var localLlmPolisher: LocalLlmPolisher
         private set
+    lateinit var localGemmaEngine: com.dx9901mk5.pixelvoiceime.ai.LocalGemmaEngine
+        private set
     lateinit var geminiPolisher: GeminiPolisher
         private set
     lateinit var openAiClient: OpenAiCompatibleClient
@@ -51,6 +53,7 @@ class PixelVoiceApp : Application() {
         localSherpaAsrEngine = LocalSherpaAsrEngine(modelManager)
         localStreamingAsrEngine = LocalStreamingAsrEngine(modelManager)
         localLlmPolisher = LocalLlmPolisher(this, modelManager)
+        localGemmaEngine = com.dx9901mk5.pixelvoiceime.ai.LocalGemmaEngine(this)
         geminiPolisher = GeminiPolisher(apiKeyStore)
         openAiClient = OpenAiCompatibleClient()
         updater = GitHubUpdater()

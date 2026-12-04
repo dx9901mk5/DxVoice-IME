@@ -49,6 +49,8 @@ data class VoiceImeConfig(
     val targetTranslationLang: String = "",
     val enabledTranslationTargets: String = "zh-TW,zh-CN,en",
     val onlinePolishOverrides: String = "",
+    /** 本地修潤／翻譯引擎：qwen（預設）或 gemma，二選一。 */
+    val localLlmEngine: String = "qwen",
     val customAsrEndpoint: String = "https://api.groq.com/openai/v1",
     val customAsrModel: String = "whisper-large-v3-turbo",
     val customAsrApiKey: String = "",
@@ -197,6 +199,7 @@ class VoiceImePrefs(context: Context) {
             targetTranslationLang = prefs.getString(KEY_TARGET_TRANSLATION, "") ?: "",
             enabledTranslationTargets = prefs.getString(KEY_TRANSLATION_TARGETS, "zh-TW,zh-CN,en") ?: "zh-TW,zh-CN,en",
             onlinePolishOverrides = prefs.getString(KEY_ONLINE_POLISH_OVERRIDES, "") ?: "",
+            localLlmEngine = prefs.getString(KEY_LOCAL_LLM_ENGINE, "qwen") ?: "qwen",
             customAsrEndpoint = prefs.getString(KEY_CUSTOM_ASR_ENDPOINT, "https://api.groq.com/openai/v1")
                 ?.ifBlank { "https://api.groq.com/openai/v1" } ?: "https://api.groq.com/openai/v1",
             customAsrModel = prefs.getString(KEY_CUSTOM_ASR_MODEL, "whisper-large-v3-turbo")
@@ -255,6 +258,7 @@ class VoiceImePrefs(context: Context) {
             .putString(KEY_TARGET_TRANSLATION, updated.targetTranslationLang)
             .putString(KEY_TRANSLATION_TARGETS, updated.enabledTranslationTargets)
             .putString(KEY_ONLINE_POLISH_OVERRIDES, updated.onlinePolishOverrides)
+            .putString(KEY_LOCAL_LLM_ENGINE, updated.localLlmEngine)
             .putString(KEY_CUSTOM_ASR_ENDPOINT, updated.customAsrEndpoint)
             .putString(KEY_CUSTOM_ASR_MODEL, updated.customAsrModel)
             .putString(KEY_CUSTOM_ASR_KEY, updated.customAsrApiKey)
@@ -322,6 +326,7 @@ class VoiceImePrefs(context: Context) {
         private const val KEY_TARGET_TRANSLATION = "target_translation_lang"
         private const val KEY_TRANSLATION_TARGETS = "enabled_translation_targets"
         private const val KEY_ONLINE_POLISH_OVERRIDES = "online_polish_overrides"
+        private const val KEY_LOCAL_LLM_ENGINE = "local_llm_engine"
         private const val KEY_CUSTOM_ASR_ENDPOINT = "custom_asr_endpoint"
         private const val KEY_CUSTOM_ASR_MODEL = "custom_asr_model"
         private const val KEY_CUSTOM_ASR_KEY = "custom_asr_key"

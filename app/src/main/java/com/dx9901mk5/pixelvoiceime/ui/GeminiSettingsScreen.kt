@@ -1,5 +1,7 @@
 package com.dx9901mk5.pixelvoiceime.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -44,6 +46,8 @@ import com.dx9901mk5.pixelvoiceime.PixelVoiceApp
 import com.dx9901mk5.pixelvoiceime.R
 import com.dx9901mk5.pixelvoiceime.ai.GeminiPolisher
 import com.dx9901mk5.pixelvoiceime.ai.GeminiResult
+import com.dx9901mk5.pixelvoiceime.ai.GemmaState
+import com.dx9901mk5.pixelvoiceime.ai.LocalGemmaEngine
 import com.dx9901mk5.pixelvoiceime.billing.ProFeature
 import com.dx9901mk5.pixelvoiceime.data.ApiKeyStore
 import com.dx9901mk5.pixelvoiceime.data.PolishMode
@@ -68,6 +72,18 @@ fun GeminiSettingsScreen(
     val app = context.applicationContext as PixelVoiceApp
     val packStates by app.modelManager.packStates.collectAsState()
     val localLlmState = packStates[VoiceLanguageCatalog.PACK_LOCAL_LLM_QWEN25_05B] ?: PackDownloadState.NotInstalled
+    val gemmaState by app.localGemmaEngine.state.collectAsState()
+    val gemmaPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val ok = app.localGemmaEngine.importFrom(uri).isSuccess
+                if (ok) {
+                    app.localGemmaEngine.clearFailure()
+                    prefs.update { it.copy(localLlmEngine = "gemma", localLlmEnabled = true) }
+                }
+            }
+        }
+    }
 
     var keyInput by remember { mutableStateOf(apiKeyStore.getApiKey()) }
     var customModel by remember(selectedModel) { mutableStateOf(selectedModel) }
@@ -231,6 +247,53 @@ fun GeminiSettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    when (val g = gemmaState) {
+                        is GemmaState.Installed -> {
+                            SettingSwitchRow(
+                                title = stringResource(R.string.gemma_use),
+                                subtitle = stringResource(R.string.gemma_ready, g.sizeBytes / (1024 * 1024)),
+                                checked = config.localLlmEngine == "gemma",
+                                onCheckedChange = { v ->
+                                    if (v) app.localGemmaEngine.clearFailure() else app.localGemmaEngine.release()
+                                    prefs.update { it.copy(localLlmEngine = if (v) "gemma" else "qwen") }
+                                }
+                            )
+                            OutlinedButton(onClick = {
+                                app.localGemmaEngine.delete()
+                                prefs.update { it.copy(localLlmEngine = "qwen") }
+                            }) { Text(stringResource(R.string.gemma_remove)) }
+                        }
+                        is GemmaState.Importing -> {
+                            LinearProgressIndicator(progress = { g.progress }, modifier = Modifier.fillMaxWidth())
+                            Text(
+                                text = stringResource(R.string.gemma_importing, (g.progress * 100).toInt()),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        else -> {
+                            if (g is GemmaState.Error) {
+                                Text(
+                                    text = stringResource(R.string.gemma_error, g.message),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.gemma_steps),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { uriHandler.openUri(LocalGemmaEngine.MODEL_PAGE_URL) }) {
+                                    Text(stringResource(R.string.gemma_open_page))
+                                }
+                                OutlinedButton(onClick = { gemmaPicker.launch(arrayOf("*/*")) }) {
+                                    Text(stringResource(R.string.gemma_import))
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

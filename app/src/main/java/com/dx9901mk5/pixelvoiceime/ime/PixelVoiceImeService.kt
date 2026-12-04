@@ -913,16 +913,20 @@ class PixelVoiceImeService : InputMethodService() {
                 )
             } else {
                 var quick: QuickCommit? = null
+                val useGemma = useLocalGemma(config)
                 val localLlmOut = if (config.localLlmEnabled &&
                     app.entitlementManager.hasProAccess() &&
-                    app.localLlmPolisher.isModelDownloaded()
+                    (useGemma || app.localLlmPolisher.isModelDownloaded())
                 ) {
                     sessionState.value = VoiceSessionState.Polishing(
                         rawText = cleanRaw,
-                        statusText = "本地 Qwen2.5 0.5B 極速修潤中…"
+                        statusText = if (useGemma) "本地 Gemma 3n 修潤中…" else "本地 Qwen2.5 0.5B 極速修潤中…"
                     )
                     if (canQuickCommit) quick = quickCommitRaw(cleanRaw)
-                    app.localLlmPolisher.polish(
+                    if (useGemma) {
+                        app.localGemmaEngine.polish(cleanRaw, config.activeLanguageTag, config.removeFillerWords)
+                            .getOrNull()
+                    } else app.localLlmPolisher.polish(
                         rawText = cleanRaw,
                         languageTag = config.activeLanguageTag,
                         autoPunctuation = config.autoPunctuation,
@@ -1235,16 +1239,19 @@ class PixelVoiceImeService : InputMethodService() {
                 }
             } else null
 
+            val sherpaUseGemma = useLocalGemma(config)
             if (polished == null &&
                 config.localLlmEnabled &&
                 app.entitlementManager.hasProAccess() &&
-                app.localLlmPolisher.isModelDownloaded()
+                (sherpaUseGemma || app.localLlmPolisher.isModelDownloaded())
             ) {
                 sessionState.value = VoiceSessionState.Polishing(
                     rawText = rawText,
-                    statusText = "本地 Qwen2.5 0.5B 極速修潤中…"
+                    statusText = if (sherpaUseGemma) "本地 Gemma 3n 修潤中…" else "本地 Qwen2.5 0.5B 極速修潤中…"
                 )
-                val llmRes = app.localLlmPolisher.polish(
+                val llmRes = if (sherpaUseGemma) {
+                    app.localGemmaEngine.polish(rawText, config.activeLanguageTag, config.removeFillerWords)
+                } else app.localLlmPolisher.polish(
                     rawText = rawText,
                     languageTag = config.activeLanguageTag,
                     autoPunctuation = config.autoPunctuation,
@@ -1323,6 +1330,10 @@ class PixelVoiceImeService : InputMethodService() {
         } else out
     }
 
+    /** 使用者選了 Gemma 3n 且模型已匯入。 */
+    private fun useLocalGemma(config: com.dx9901mk5.pixelvoiceime.data.VoiceImeConfig): Boolean =
+        config.localLlmEngine == "gemma" && app.localGemmaEngine.isReady()
+
     private suspend fun applyTranslationIfNeeded(
         text: String,
         sourceTag: String,
@@ -1334,6 +1345,17 @@ class PixelVoiceImeService : InputMethodService() {
             rawText = text,
             statusText = "正在翻譯為 ${LocalTranslator.findTarget(targetCode).fullName}…"
         )
+        // 中文互轉只需繁簡轉換，不必動用模型；其餘若選用 Gemma 3n，先用它離線翻譯
+        val cfgNow = app.prefs.config.value
+        if (useLocalGemma(cfgNow) && cfgNow.localLlmEnabled && app.entitlementManager.hasProAccess() &&
+            !(LocalTranslator.isChinese(sourceTag) && LocalTranslator.isChinese(targetCode))
+        ) {
+            val g = app.localGemmaEngine.translate(text, sourceTag, targetCode)
+            val gOut = g.getOrNull()
+            if (g.isSuccess && !gOut.isNullOrBlank()) {
+                return LocalTranslator.formatForTarget(gOut, LocalTranslator.normalizeCode(targetCode))
+            }
+        }
         val localRes = LocalTranslator.translateOnDevice(text, sourceTag, targetCode)
         if (localRes.isSuccess) {
             return localRes.getOrNull()?.ifBlank { text } ?: text

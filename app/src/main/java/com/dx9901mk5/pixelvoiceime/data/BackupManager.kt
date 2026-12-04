@@ -62,6 +62,7 @@ object BackupManager {
                     put("targetTranslationLang", cfg.targetTranslationLang)
                     put("enabledTranslationTargets", cfg.enabledTranslationTargets)
                     put("onlinePolishOverrides", cfg.onlinePolishOverrides)
+                    put("localLlmEngine", cfg.localLlmEngine)
                     put("customAsrEndpoint", cfg.customAsrEndpoint)
                     put("customAsrModel", cfg.customAsrModel)
                     put("customLlmEnabled", cfg.customLlmEnabled)
@@ -181,6 +182,7 @@ object BackupManager {
                     targetTranslationLang = cfgJson.optString("targetTranslationLang", cur.targetTranslationLang),
                     enabledTranslationTargets = cfgJson.optString("enabledTranslationTargets", cur.enabledTranslationTargets),
                     onlinePolishOverrides = cfgJson.optString("onlinePolishOverrides", cur.onlinePolishOverrides),
+                    localLlmEngine = cfgJson.optString("localLlmEngine", cur.localLlmEngine),
                     customAsrEndpoint = cfgJson.optString("customAsrEndpoint", cur.customAsrEndpoint),
                     customAsrModel = cfgJson.optString("customAsrModel", cur.customAsrModel),
                     customLlmEnabled = cfgJson.optBoolean("customLlmEnabled", cur.customLlmEnabled),
