@@ -403,4 +403,14 @@
     <string name="trans_targets_missing">有 %1$d 个已勾选的语言还没下载离线语言包（每个约 30MB），请点下方按钮下载，否则离线时无法翻译。</string>
     <string name="trans_online_title">线上润色的语言</string>
     <string name="trans_online_desc">泰语、越南语等离线模型润色效果不好的语言，默认自动改用线上模型（Gemini 或你设置的第三方 API key）润色并翻译，即使没开启 Gemini 润色也会自动使用。点选语言可切换：有 ☁ ＝ 线上润色，没有 ＝ 离线翻译。没网络或没设置 API key 时，会自动退回离线翻译。</string>
+    <string name="gesture_guide_title">扇形多任务手势在这里没反应？（点开看步骤）</string>
+    <string name="gesture_guide_title_open">扇形多任务手势在这里没反应？（点此收起）</string>
+    <string name="gesture_guide_root">扇形多任务手势在输入法设置页没反应</string>
+    <string name="gesture_guide_cause">原因：扇形默认把所有输入法 App（包含本 App 的设置页）放进「排除列表」，在这些界面不启用手势，并非故障。</string>
+    <string name="gesture_guide_step1">① 取消排除：扇形 App →「管理排除列表」→ 找到「DxVoice 语音输入法」，取消勾选。</string>
+    <string name="gesture_guide_step2">② 键盘弹出时：扇形 App →「输入法弹出时行为」→ 改成「上滑位移」（默认是「隐藏并停用」）。</string>
+    <string name="gesture_guide_step3">③ 确认两个 App 的无障碍服务都已开启，手势才能检测当前界面。</string>
+    <string name="gesture_guide_open_fan">打开扇形多任务手势</string>
+    <string name="gesture_guide_open_acc">打开无障碍设置</string>
+    <string name="gesture_guide_not_installed">尚未安装扇形多任务手势</string>
 </resources>

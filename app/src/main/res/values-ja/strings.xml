@@ -403,4 +403,14 @@
     <string name="trans_targets_missing">選択した言語のうち %1$d 件はオフライン言語パックが未ダウンロードです（各約30MB）。下のボタンでダウンロードしてください。未ダウンロードだとオフライン翻訳は使えません。</string>
     <string name="trans_online_title">オンラインで校正する言語</string>
     <string name="trans_online_desc">タイ語・ベトナム語など、オフラインモデルでは校正が難しい言語は、Gemini 校正がオフでも自動的にオンラインモデル（Gemini またはサードパーティ API キー）で校正・翻訳します。言語をタップして切り替え：☁ あり＝オンライン校正、なし＝オフライン翻訳。ネット接続や API キーがない場合はオフライン翻訳に戻ります。</string>
+    <string name="gesture_guide_title">扇形マルチタスクジェスチャーが反応しない？（タップで手順）</string>
+    <string name="gesture_guide_title_open">扇形マルチタスクジェスチャーが反応しない？（タップで閉じる）</string>
+    <string name="gesture_guide_root">キーボード設定画面で扇形ジェスチャーが反応しない</string>
+    <string name="gesture_guide_cause">原因：扇形アプリは既定ですべてのキーボードアプリ（この設定画面を含む）を除外リストに入れているため、これらの画面ではジェスチャーが無効になります。故障ではありません。</string>
+    <string name="gesture_guide_step1">① 除外を解除：扇形アプリ →「除外リストの管理」→ DxVoice を探してチェックを外す。</string>
+    <string name="gesture_guide_step2">② キーボード表示時：扇形アプリ →「キーボード表示時の動作」→「上へずらす」に変更（既定は「隠して無効」）。</string>
+    <string name="gesture_guide_step3">③ 両方のアプリのアクセシビリティが有効か確認します。</string>
+    <string name="gesture_guide_open_fan">扇形ジェスチャーを開く</string>
+    <string name="gesture_guide_open_acc">アクセシビリティ設定を開く</string>
+    <string name="gesture_guide_not_installed">扇形ジェスチャーがインストールされていません</string>
 </resources>

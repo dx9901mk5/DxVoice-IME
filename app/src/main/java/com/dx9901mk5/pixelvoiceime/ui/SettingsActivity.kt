@@ -652,6 +652,7 @@ private fun SetupAndBehaviorTab(app: PixelVoiceApp) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         ChinaRomGuideCard()
+        GestureAppGuideCard()
 
         // Pro / Trial Status Card
         Card(

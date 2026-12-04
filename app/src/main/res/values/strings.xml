@@ -403,4 +403,14 @@
     <string name="trans_targets_missing">有 %1$d 個已勾選的語言還沒下載離線語言包（每個約 30MB），請按下方按鈕下載，否則離線時無法翻譯。</string>
     <string name="trans_online_title">線上潤稿的語言</string>
     <string name="trans_online_desc">泰語、越南語等離線模型潤不好的語言，預設自動改用線上模型（Gemini 或你設定的第三方 API key）潤稿並翻譯，即使沒開 Gemini 潤稿也會自動使用。點選語言可切換：有 ☁ ＝ 線上潤稿，沒有 ＝ 離線翻譯。沒網路或沒設定 API key 時，會自動退回離線翻譯。</string>
+    <string name="gesture_guide_title">扇形多工手勢在這裡沒反應？（點開看步驟）</string>
+    <string name="gesture_guide_title_open">扇形多工手勢在這裡沒反應？（點此收合）</string>
+    <string name="gesture_guide_root">扇形多工手勢在輸入法設定頁沒反應</string>
+    <string name="gesture_guide_cause">原因：扇形預設把所有輸入法 App（包含本 App 的設定頁）放進「排除清單」，在這些畫面不啟用手勢，並非故障。</string>
+    <string name="gesture_guide_step1">① 取消排除：扇形 App →「管理排除清單」→ 找到「DxVoice 語音輸入法」，取消勾選。</string>
+    <string name="gesture_guide_step2">② 鍵盤跳出時：扇形 App →「輸入法跳出時行為」→ 改成「上滑位移」（預設是「隱藏並停用」）。</string>
+    <string name="gesture_guide_step3">③ 確認兩個 App 的無障礙服務都已開啟，手勢才能偵測目前畫面。</string>
+    <string name="gesture_guide_open_fan">開啟扇形多工手勢</string>
+    <string name="gesture_guide_open_acc">開啟無障礙設定</string>
+    <string name="gesture_guide_not_installed">尚未安裝扇形多工手勢</string>
 </resources>

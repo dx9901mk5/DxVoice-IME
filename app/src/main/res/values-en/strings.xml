@@ -403,4 +403,14 @@
     <string name="trans_targets_missing">%1$d selected language(s) have no offline pack yet (about 30 MB each). Tap the button below to download, or offline translation will not work.</string>
     <string name="trans_online_title">Languages polished online</string>
     <string name="trans_online_desc">For languages the offline model handles poorly, such as Thai or Vietnamese, polish and translation automatically go online (Gemini or your third-party API key), even if Gemini polish is off. Tap a language to toggle: ☁ means online polish, no cloud means offline translation. Without a connection or an API key it falls back to offline translation.</string>
+    <string name="gesture_guide_title">Fan gesture app not responding here? (tap for steps)</string>
+    <string name="gesture_guide_title_open">Fan gesture app not responding here? (tap to collapse)</string>
+    <string name="gesture_guide_root">Fan gesture app does nothing on the keyboard settings page</string>
+    <string name="gesture_guide_cause">Cause: the fan app excludes every keyboard app (including this settings page) by default, so gestures are off on these screens. It is not a fault.</string>
+    <string name="gesture_guide_step1">1) Remove the exclusion: fan app > Manage exclusion list > find DxVoice and untick it.</string>
+    <string name="gesture_guide_step2">2) When the keyboard is shown: fan app > keyboard behavior > choose Shift up (default is Hide and disable).</string>
+    <string name="gesture_guide_step3">3) Make sure accessibility is on for both apps so gestures can detect the current screen.</string>
+    <string name="gesture_guide_open_fan">Open fan gesture app</string>
+    <string name="gesture_guide_open_acc">Open accessibility settings</string>
+    <string name="gesture_guide_not_installed">Fan gesture app is not installed</string>
 </resources>
