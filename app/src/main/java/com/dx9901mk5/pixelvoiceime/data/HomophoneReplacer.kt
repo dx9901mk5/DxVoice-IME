@@ -38,6 +38,33 @@ object HomophoneReplacer {
     private fun toneless(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(toneMarks, "")
 
+    /**
+     * 這個詞和這句話有沒有關係：句中直接出現，或有連續片段「只差一個字」且拼音（不分聲調）相同。
+     * 用來決定要不要把詞庫裡的詞放進雲端 AI 的提示詞（沒關係的不送）。
+     */
+    fun isRelevant(text: String, word: String): Boolean {
+        if (text.isEmpty() || word.isEmpty()) return false
+        if (text.contains(word, ignoreCase = true)) return true
+        if (word.length < 2 || !word.all(::isHan) || transliterator == null || text.length < word.length) return false
+        fun key(c: Char) = toneless(pinyin(c))
+        val target = word.map(::key)
+        val allowedMiss = if (word.length >= 3) 1 else 0
+        var i = 0
+        while (i + word.length <= text.length) {
+            var miss = 0
+            for (j in word.indices) {
+                val c = text[i + j]
+                if (!(isHan(c) && key(c) == target[j])) {
+                    miss++
+                    if (miss > allowedMiss) break
+                }
+            }
+            if (miss <= allowedMiss) return true
+            i++
+        }
+        return false
+    }
+
     fun apply(text: String, words: List<String>): String {
         if (text.isEmpty() || words.isEmpty()) return text
         var out = text

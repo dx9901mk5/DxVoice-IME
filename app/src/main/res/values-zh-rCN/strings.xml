@@ -244,7 +244,7 @@
     <!-- Dictionary Section -->
     <string name="dict_learning_title">润色依据与习惯用语学习</string>
     <string name="dict_hints_title">将词库与习惯用语作为 AI 润色依据</string>
-    <string name="dict_hints_sub">自动提供给 Whisper prompt 与 DeepSeek / Gemini / 本地 LLM 作拼写参考</string>
+    <string name="dict_hints_sub">只把和这句话相关的词（最多十余个）发给 Whisper prompt 与 DeepSeek / Gemini / 本地 LLM 作拼写参考；没有相关词就不发。</string>
     <string name="dict_autolearn_title">自动学习习惯用语与手动改字</string>
     <string name="dict_autolearn_sub">语音输出后若您在输入框手动改字，或高频使用英文／专有名词，将于本地自动累积学习</string>
     <string name="dict_words_title">自定义文字词库（%1$d 个）</string>

@@ -244,7 +244,7 @@
     <!-- Dictionary Section -->
     <string name="dict_learning_title">修飾依據與慣用語學習</string>
     <string name="dict_hints_title">將詞庫與慣用語作為 AI 修飾依據</string>
-    <string name="dict_hints_sub">自動餵給 Whisper prompt 與 DeepSeek / Gemini / 本地 LLM 作拼寫參考</string>
+    <string name="dict_hints_sub">只把和這句話相關的詞（最多十餘個）送給 Whisper prompt 與 DeepSeek / Gemini / 本地 LLM 作拼寫參考；沒有相關詞就不送。</string>
     <string name="dict_autolearn_title">自動學習慣用語與手動改字</string>
     <string name="dict_autolearn_sub">語音輸出後若您在輸入框手動改字，或高頻使用英文／專有名詞，將於本機自動累積學習</string>
     <string name="dict_words_title">自定義文字詞庫（%1$d 個）</string>

@@ -882,7 +882,7 @@ class PixelVoiceImeService : InputMethodService() {
                     afterCursor = afterCursor,
                     autoPunctuation = config.autoPunctuation,
                     removeFillers = config.removeFillerWords,
-                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints(),
+                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints(relevantTo = cleanRaw),
                     targetLanguageName = aiTargetName
                 )
                 val polished = when (result) {
@@ -932,7 +932,7 @@ class PixelVoiceImeService : InputMethodService() {
                         autoPunctuation = config.autoPunctuation,
                         removeFillers = config.removeFillerWords,
                         polisherHelper = app.geminiPolisher,
-                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints(relevantTo = cleanRaw)
                     ).getOrNull()
                 } else null
 
@@ -1226,7 +1226,7 @@ class PixelVoiceImeService : InputMethodService() {
                         afterCursor = afterCursor,
                         autoPunctuation = config.autoPunctuation,
                         removeFillers = config.removeFillerWords,
-                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints(),
+                        referenceHints = app.customDictionaryStore.buildLlmReferenceHints(relevantTo = rawText),
                         targetLanguageName = sherpaTargetName
                     )
                 ) {
@@ -1257,7 +1257,7 @@ class PixelVoiceImeService : InputMethodService() {
                     autoPunctuation = config.autoPunctuation,
                     removeFillers = config.removeFillerWords,
                     polisherHelper = app.geminiPolisher,
-                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+                    referenceHints = app.customDictionaryStore.buildLlmReferenceHints(relevantTo = rawText)
                 )
                 if (llmRes.isSuccess) {
                     wasAiPolished = true
@@ -1321,7 +1321,7 @@ class PixelVoiceImeService : InputMethodService() {
             autoPunctuation = config.autoPunctuation,
             removeFillers = config.removeFillerWords,
             targetTranslationName = targetName,
-            referenceHints = app.customDictionaryStore.buildLlmReferenceHints()
+            referenceHints = app.customDictionaryStore.buildLlmReferenceHints(relevantTo = rawText)
         )
         if (res !is GeminiResult.Success) return null
         val out = res.data.ifBlank { return null }

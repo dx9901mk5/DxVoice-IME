@@ -244,7 +244,7 @@
     <!-- Dictionary Section -->
     <string name="dict_learning_title">AI ヒントと常用表現の学習</string>
     <string name="dict_hints_title">辞書と学習済み表現を AI 推敲ヒントに使用</string>
-    <string name="dict_hints_sub">Whisper prompt や DeepSeek / Gemini / ローカル LLM の綴り参照に自動提供</string>
+    <string name="dict_hints_sub">今回の文に関係する語（多くても十数語）だけを Whisper prompt や DeepSeek / Gemini / ローカル LLM に綴り参照として送ります。該当がなければ送りません。</string>
     <string name="dict_autolearn_title">常用表現と手動修正を自動学習</string>
     <string name="dict_autolearn_sub">音声確定後の手動修正や高頻度の固有名詞を端末内で自動学習します</string>
     <string name="dict_words_title">カスタム単語辞書（%1$d 件）</string>

@@ -317,13 +317,27 @@ class CustomDictionaryStore(context: Context) {
     /**
      * Builds strict spelling & habitual phrasing reference data for LLM polishers.
      */
-    fun buildLlmReferenceHints(maxChars: Int = 1200): String {
+    fun buildLlmReferenceHints(maxChars: Int = 1200, relevantTo: String = ""): String {
         val cur = _state.value
         if (!cur.useAsHintsEnabled) return ""
-        val words = cur.customWords
-        val learnedPairs = if (cur.autoLearnEnabled) {
+        // 有原文時只挑「這句話用得到」的詞（避免每句都把整包詞庫與人名送上雲端）；
+        // 沒有原文（音訊直送）時只送最近加入的少量詞。
+        val words = if (relevantTo.isBlank()) {
+            cur.customWords.take(MAX_HINT_WORDS_NO_TEXT)
+        } else {
+            cur.customWords.filter { HomophoneReplacer.isRelevant(relevantTo, it) }.take(MAX_HINT_WORDS)
+        }
+        val learnedAll = if (cur.autoLearnEnabled) {
             cur.learnedPhrases.filter { it.count >= 2 && !cur.blockedPhrases.contains(it.phrase) }
         } else emptyList()
+        val learnedPairs = if (relevantTo.isBlank()) {
+            learnedAll.take(MAX_HINT_LEARNED_NO_TEXT)
+        } else {
+            learnedAll.filter {
+                HomophoneReplacer.isRelevant(relevantTo, it.phrase) ||
+                    (it.sourceWord.isNotBlank() && relevantTo.contains(it.sourceWord))
+            }.take(MAX_HINT_LEARNED)
+        }
 
         if (words.isEmpty() && learnedPairs.isEmpty()) return ""
 
@@ -335,7 +349,7 @@ class CustomDictionaryStore(context: Context) {
             if (learnedPairs.isNotEmpty()) {
                 if (isNotEmpty()) append("\n")
                 append("使用者慣用語參考：")
-                val formatted = learnedPairs.take(25).joinToString("、") { item ->
+                val formatted = learnedPairs.joinToString("、") { item ->
                     if (item.sourceWord.isNotBlank()) "${item.phrase}(常誤為${item.sourceWord})" else item.phrase
                 }
                 append(formatted.take((maxChars - length).coerceAtLeast(100)))
@@ -415,6 +429,10 @@ class CustomDictionaryStore(context: Context) {
     companion object {
         private const val KEY_DICTIONARY_JSON = "custom_dictionary_v1"
         private const val MAX_LEARNED_ENTRIES = 160
+        private const val MAX_HINT_WORDS = 12
+        private const val MAX_HINT_LEARNED = 8
+        private const val MAX_HINT_WORDS_NO_TEXT = 20
+        private const val MAX_HINT_LEARNED_NO_TEXT = 8
         private val ENGLISH_TERM_REGEX = Regex("""[A-Za-z][A-Za-z0-9._-]{1,23}""")
     }
 }

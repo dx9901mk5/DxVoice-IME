@@ -244,7 +244,7 @@
     <!-- Dictionary Section -->
     <string name="dict_learning_title">AI Hints &amp; Habit Learning</string>
     <string name="dict_hints_title">Use dictionary &amp; learned phrases as AI hints</string>
-    <string name="dict_hints_sub">Feeds custom terms into Whisper prompt and DeepSeek / Gemini / local LLM for accurate spelling</string>
+    <string name="dict_hints_sub">Only terms relevant to the current sentence (about a dozen at most) are sent to the Whisper prompt and DeepSeek / Gemini / local LLM for spelling; nothing is sent if none apply.</string>
     <string name="dict_autolearn_title">Auto-learn frequent phrases &amp; manual edits</string>
     <string name="dict_autolearn_sub">Automatically learns on-device when you manually edit voice output or frequently use proper nouns</string>
     <string name="dict_words_title">Custom Vocabulary (%1$d)</string>
