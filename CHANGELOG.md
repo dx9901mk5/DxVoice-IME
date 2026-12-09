@@ -5,6 +5,12 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.54（2026-12-09）
+- 切到輸入法立即開始收音：160ms 離線串流模型還在載入時先錄音暫存，載入完成後自動補上，開頭不漏字。
+- 輸入法啟動時就在背景預先載入語音模型，第一次使用更快。
+- Recording starts the moment you switch to the keyboard; audio is buffered while the offline model loads, so the first words aren't lost.
+- The speech model preloads when the keyboard starts.
+
 ## 3.4.53（2026-12-09）
 - 自訂 API 改為三選一：不使用／本機語音 + 自訂 API 修潤（推薦）／自訂 API 語音辨識 + 修潤，用法與 Gemini 模式一致。
 - 雲端 API 分頁的說明收進各標題旁的「說明」按鈕，設定頁更精簡；頂端顯示目前使用的潤稿與語音辨識。
