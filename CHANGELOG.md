@@ -5,6 +5,12 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.55（2026-12-09）
+- 全新 App 圖示：立體玻璃質感的麥克風與回轉箭頭，與 Play 商店圖示一致。
+- 支援 Android 13 以上的主題圖示（跟隨桌布變色）。
+- New app icon: a glassy 3D microphone with a return arrow, matching the Play Store icon.
+- Themed icon support on Android 13 and above.
+
 ## 3.4.54（2026-12-09）
 - 切到輸入法立即開始收音：160ms 離線串流模型還在載入時先錄音暫存，載入完成後自動補上，開頭不漏字。
 - 輸入法啟動時就在背景預先載入語音模型，第一次使用更快。
