@@ -5,6 +5,10 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.57（2026-12-10）
+- 程式最佳化：App 更小、更快。
+- Optimized code: a smaller, faster app.
+
 ## 3.4.56（2026-12-10）— 正式版上架 / First public release
 - DxVoice-IME 在 Google Play 正式推出：首次使用享 5 天 Pro 免費試用，之後一次買斷解鎖進階功能。
 - DxVoice-IME is now on Google Play: 5-day free Pro trial, then a one-time purchase.
