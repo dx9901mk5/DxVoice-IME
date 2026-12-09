@@ -1,0 +1,46 @@
+# DxVoice-IME 更新紀錄 · Changelog
+
+下載與測試請見 [README](README.md)。App 透過 Google Play 發行。
+Download and testing links are in the [README](README.md). The app is distributed through Google Play.
+
+---
+
+## 3.4.53（2026-12-09）
+- 自訂 API 改為三選一：不使用／本機語音 + 自訂 API 修潤（推薦）／自訂 API 語音辨識 + 修潤，用法與 Gemini 模式一致。
+- 雲端 API 分頁的說明收進各標題旁的「說明」按鈕，設定頁更精簡；頂端顯示目前使用的潤稿與語音辨識。
+- Custom API now has three modes like Gemini: off / on-device speech + custom API polish (recommended) / custom API speech recognition + polish.
+- Explanations on the Cloud API tab moved into Help buttons; the top shows which polishing and speech recognition are in use.
+
+## 3.4.52（2026-12-09）
+- 設定的雲端分頁改為「雲端 API」：可自訂任何 OpenAI 相容服務（OpenAI、Groq、DeepSeek、OpenRouter、Claude、自架伺服器），語音辨識與潤稿可分開選用。
+- 新增說明：本地模型與雲端 API 潤稿二選一與優先順序。
+- The cloud tab is now "Cloud API": use any OpenAI-compatible service, with separate choices for speech recognition and polishing.
+
+## 3.4.50（2026-12-08）
+- 修正：切換英文、日文等介面語言後文字沒有改變。
+- 鍵盤收音狀態、錯誤訊息、離線語音包下載進度、懸浮球通知改為跟隨 App 介面語言。
+- Fixed: text didn't change after switching the app language; keyboard status, errors, download progress and notifications now follow the app language.
+
+## 3.4.49（2026-12-08）
+- 修正：介面語言選擇英文（或任何非「跟隨系統」）時設定頁當機。
+- 翻譯目標語言改為收合，點「選擇語言」跳出清單勾選，已勾選排最上方。
+- 提醒：泰語等語言離線潤稿請選用 Gemma 3n E2B。
+- Fixed a settings crash with non-system UI languages; translation targets are now a collapsible picker.
+
+## 3.4.48（2026-12-08）
+- 本地修潤新增 Qwen2.5 1.5B 多語模型（英／日／中），與 Qwen 0.5B、Gemma 3n 三選一。
+- Added the on-device Qwen2.5 1.5B multilingual polishing model (English / Japanese / Chinese).
+
+## 3.4.46 – 3.4.47（2026-12-06）
+- 新增「個人風格規則」，套用於雲端潤稿，並附使用說明與範例。
+- Added personal style rules for cloud polishing.
+
+## 3.4.45（2026-12-06）
+- 選取文字後可用語音指令改寫（需雲端 AI）。
+- 刪除鍵長按連續刪除；防止雜音持續收音；防止 AI 過度改寫。
+- Edit selected text by voice; hold-to-delete; noise watchdog; guard against over-polishing.
+
+---
+
+更早的版本：3.4.10 起的完整功能請見 README。
+Earlier versions: see the README for features since 3.4.10.
