@@ -5,6 +5,10 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.58（2026-12-10）
+- 改善 Android 15 以上的全螢幕（無邊框）顯示。
+- Better edge-to-edge display on Android 15 and above.
+
 ## 3.4.57（2026-12-10）
 - 程式最佳化：App 更小、更快。
 - Optimized code: a smaller, faster app.
