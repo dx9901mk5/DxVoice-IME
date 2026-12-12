@@ -5,6 +5,10 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.60（2026-12-12，封閉測試）
+- 自訂 LLM 模型欄留空時，所有功能統一使用同一個預設模型（deepseek-chat）。
+- When the custom LLM model field is blank, every feature now uses the same default model.
+
 ## 3.4.59（2026-12-12，封閉測試）
 - 雲端分頁重整：單一「雲端 AI 使用方式」選擇（純本機／Gemini／自訂 API），顯示目前實際使用的潤稿與語音辨識。
 - 自訂 API 新增「測試修潤連線」，並顯示失敗原因。
