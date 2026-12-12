@@ -5,6 +5,10 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.61（2026-12-12）— 正式版 / Production
+- 正式版更新為最新內容：雲端分頁單一「雲端 AI 使用方式」選擇、自訂 API 測試連線、預設模型統一。
+- Production updated to the latest build: one "Cloud AI mode" choice, custom API connection test, unified default model.
+
 ## 3.4.60（2026-12-12，封閉測試）
 - 自訂 LLM 模型欄留空時，所有功能統一使用同一個預設模型（deepseek-chat）。
 - When the custom LLM model field is blank, every feature now uses the same default model.
