@@ -5,6 +5,12 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 3.4.59（2026-12-12，封閉測試）
+- 雲端分頁重整：單一「雲端 AI 使用方式」選擇（純本機／Gemini／自訂 API），顯示目前實際使用的潤稿與語音辨識。
+- 自訂 API 新增「測試修潤連線」，並顯示失敗原因。
+- 修正自訂 API 輸入框在部分鍵盤上可能被還原的問題。
+- Cloud tab reworked: one "Cloud AI mode" choice; custom API gets a connection test and visible failure reasons.
+
 ## 3.4.58（2026-12-10）
 - 改善 Android 15 以上的全螢幕（無邊框）顯示。
 - Better edge-to-edge display on Android 15 and above.
