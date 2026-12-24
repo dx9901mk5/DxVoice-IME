@@ -19,7 +19,8 @@
 
 ### 1.2 麥克風 (`RECORD_AUDIO`)
 
-- 僅在語音輸入或錄製個人聲紋時使用麥克風。預設切換到 DxVoice-IME 後即自動開始收音，可在設定中關閉。
+- 僅在語音輸入、錄製個人聲紋，或您在「影片翻譯」中選擇麥克風收音並按下「開始翻譯」時使用麥克風。預設切換到 DxVoice-IME 後即自動開始收音，可在設定中關閉。
+- **影片翻譯**：預設擷取手機上其他 App 播放的聲音（經系統螢幕擷取授權，只取聲音、不錄畫面）；您也可以手動改用手機或藍牙耳機麥克風收周圍的聲音。收音期間會顯示浮動視窗與系統通知，按「停止」即結束。聲音只用於當次辨識與翻譯，不保存。離線辨識時在本機處理；選用雲端辨識或 Gemini Live Translate 時，聲音會傳送給您選擇的供應商。
 - 偵測到密碼輸入框時不收音。
 - 錄音用於當次辨識，不保存錄音紀錄。上傳雲端端點前若需壓縮，會在 App 快取建立暫存音訊檔，壓縮後立即刪除。
 
@@ -102,7 +103,8 @@ This policy covers the Android voice keyboard **DxVoice-IME** (`com.dx9901mk5.pi
 
 ### 2.2 Microphone (`RECORD_AUDIO`)
 
-- Used only for voice input and voiceprint enrollment. By default, recording starts as soon as you switch to DxVoice-IME; you can turn this off.
+- **Video translate:** by default it captures sound played by other apps on your phone (with the system screen capture consent; sound only, the screen is not recorded). You can manually switch to the phone or Bluetooth headset microphone to pick up sound around you. A floating window and a system notification are shown while listening, and Stop ends it. Sound is used only for the current recognition and translation and is not stored. Offline recognition runs on your device; with cloud recognition or Gemini Live Translate, the sound is sent to the provider you chose.
+- Used only for voice input, voiceprint enrollment, and Video translate when you choose a microphone source and tap Start. By default, recording starts as soon as you switch to DxVoice-IME; you can turn this off.
 - No recording in password fields.
 - Audio is used for the current request and no recording history is kept. When compression is needed before a cloud upload, a temporary file is created in the app cache and deleted right after.
 
