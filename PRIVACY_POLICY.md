@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-12-01
+**最後更新日期 / Last Updated**: 2026-12-25
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -81,7 +81,7 @@
 
 ### 1.7 備份與還原
 
-僅在您主動操作時，寫入您透過系統檔案選擇器指定的位置（本機或 Google 雲端硬碟等）。備份檔**未加密**，包含設定、裝置名稱、端點網址、自定義詞庫與慣用語；**不包含** API Key 與個人聲紋。
+僅在您主動操作時，寫入您透過系統檔案選擇器指定的位置（本機或 Google 雲端硬碟等）。備份檔**未加密**，包含設定、裝置名稱、端點網址、自定義詞庫與慣用語；**不包含**個人聲紋。API Key 預設**不包含**，只有您打開「一併備份 API 金鑰」時才會以未加密的文字寫入備份檔，並在還原時套用；請妥善保管該檔案。
 
 ### 1.8 診斷資料
 
@@ -161,7 +161,7 @@ These require access to window information; item 4 briefly reads the text of the
 
 ### 2.7 Backup and restore
 
-Written only when you ask, to the location you pick in the system file picker (local or e.g. Google Drive). Backup files are **not encrypted** and include settings, device name, endpoint addresses, custom dictionary, and learned phrases. They **do not include** API keys or your voiceprint.
+Written only when you ask, to the location you pick in the system file picker (local or e.g. Google Drive). Backup files are **not encrypted** and include settings, device name, endpoint addresses, custom dictionary, and learned phrases. They **do not include** your voiceprint. API keys are **not included by default**; they are written to the backup file as unencrypted text, and applied on restore, only if you turn on “Include API keys”. Keep that file private.
 
 ### 2.8 Diagnostics
 
