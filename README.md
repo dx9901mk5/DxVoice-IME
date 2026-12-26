@@ -11,31 +11,25 @@
 
 > **專為 Android 手機、平板、摺疊機與 Chromebook 打造的極速離線 AI 語音輸入法。主打「說完自動切回原輸入法」與「跟隨鍵盤的懸浮語音按鈕」，結合 60+ 語系離線辨識、自動標點、Qwen2.5 0.5B 本地修潤與自定義詞庫。**
 
-### 📲 下載與加入 Google Play 封閉測試
+### 📲 下載
 
-本專案輸入法本體改為透過 **Google Play 商店** 統一安全發行。請依序透過以下三個連結加入測試並下載安裝：
+DxVoice-IME 主體 App **只在 Google Play 提供**，GitHub 不提供主體 App 的安裝檔：
 
-1. **加入 Google 測試群組**：https://groups.google.com/g/dx-file-manager-testers
-2. **申請成為測試人員（網頁加入）**：https://play.google.com/apps/testing/com.dx9901mk5.pixelvoiceime
-3. **Google Play App 下載連結**：https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
+https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 
-### 🩺 遇到異常？下載「DxVoice 診斷助手」輔助 APK（Shizuku 一鍵回報 Log）
+### 🎬 捷徑 App：影片語音翻說（選用）
 
-若您在使用 `DxVoice-IME` 時遇到收音異常、閃退、延遲或其他問題，可安裝輕量輔助工具 **DxVoice 診斷助手**，免 Root 搭配 Shizuku 協助擷取異常期間的 Log 與輸入法設定回報給開發者：
+從手機側邊欄（例如 vivo）或桌面，一按就開啟影片翻譯浮動視窗。需要 DxVoice-IME 3.4.86 以上。
 
-- **診斷助手 Release 頁面**：https://github.com/dx9901mk5/DxVoice-IME/releases/tag/log-helper-v1.0.0
-- **直接下載 APK**：https://github.com/dx9901mk5/DxVoice-IME/releases/download/log-helper-v1.0.0/DxVoice-LogHelper-v1.0.0.apk
+- **下載**：https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.0
+- 會自動檢查更新，也可長按圖示選「檢查更新」。已授權 Shizuku 時靜默安裝，否則由系統請您確認。
+- 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次 1.1.0。
 
-**4 步驟快速使用**：
-1. 先啟動 **Shizuku**（無線除錯即可），開啟「DxVoice 診斷助手」並點擊 **「一鍵授權 Shizuku」**。
-2. 點擊 **「開始偵測 Log」**，確認通知欄出現「DxVoice 異常 Log 偵測中」提示後可縮小本 App。
-3. 切回 LINE／瀏覽器等 App 正常操作 `DxVoice-IME` 讓異常重現。
-4. 下拉通知欄**點擊該通知**，系統將自動抓取問題期間的技術 Log 與輸入法設定，並**直接開啟 Gmail 填妥收件人（`dx9901mk5@gmail.com`）與 `.txt` 附件**；您可先在 App 內預覽全文，最後是否點擊「傳送」完全由您決定。
+### 🩺 遇到異常？
 
-**隱私安全承諾（不涉及個人隱私）**：
-- 僅於使用者手動啟動與點擊抓取時運作，絕不背景偷錄、絕不自動寄出。
-- 嚴格過濾僅保留 `DxVoice-IME` 設定開關、離線語言包安裝狀態與系統語音／音訊／輸入法除錯事件；**絕不收集**您講過的話、輸入的文字、密碼、簡訊、通知、聯絡人、自訂詞庫字詞、聲紋向量，也不會讀取任何 API Key 原文（僅顯示已設定／未設定）。
-- 採用固定開發者憑證簽章（`SHA-256: 77:41:24:FC:…:7A:69:BF`），並內建 GitHub 自動檢查更新與進度條下載安裝功能。
+診斷功能已整合到主體 App，**不需要另外安裝「DxVoice 診斷助手」，該工具已停止提供**，裝過的可以直接解除安裝。
+
+請在 DxVoice-IME 的設定裡找到 **「寄送 log 給開發者」**，按下後會開啟 Gmail 草稿，由您確認後自行寄出。內容是裝置型號、版本、設定開關與運作紀錄，不含您說過或打過的文字。
 
 ### ✨ 核心特色
 
@@ -61,21 +55,25 @@
 
 > **A fast, on-device AI voice keyboard built for Android phones, tablets, foldables, and Chromebooks. Featuring automatic return to your previous keyboard, a keyboard-aware floating voice shortcut button, 60+ offline speech recognition languages, local Qwen2.5 0.5B polishing, and custom dictionary learning.**
 
-### 📲 Download & Join Google Play Closed Testing
+### 📲 Download
 
-The main keyboard app is distributed through **Google Play**. Join the closed beta in 3 steps:
+The main DxVoice-IME app is available **only on Google Play**. Its installer is not provided on GitHub:
 
-1. **Join the Google Testing Group**: https://groups.google.com/g/dx-file-manager-testers
-2. **Opt-in as a Tester (Web)**: https://play.google.com/apps/testing/com.dx9901mk5.pixelvoiceime
-3. **Download on Google Play**: https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
+https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 
-### 🩺 Experiencing Issues? Download DxVoice Log Helper APK (Shizuku Diagnostic Tool)
+### 🎬 Shortcut app: Video translate (optional)
 
-If you encounter microphone, recognition, or crash issues, install our lightweight companion APK (**DxVoice Log Helper**) to capture sanitized logs & app settings via Shizuku (no root required) and open a pre-filled Gmail draft to `dx9901mk5@gmail.com` (**never auto-sent; you review and tap Send yourself**):
+Opens the floating video translation window from your phone's side panel (vivo, for example) or home screen. Requires DxVoice-IME 3.4.86 or later.
 
-- **Release Page**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/log-helper-v1.0.0
-- **Direct APK Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/download/log-helper-v1.0.0/DxVoice-LogHelper-v1.0.0.apk
-- **Privacy Guarantee**: Never collects spoken/typed text, passwords, SMS, notifications, contacts, custom dictionary words, voiceprint vectors, or raw API keys. Uses a fixed signing certificate with built-in GitHub update check and progress-bar installer.
+- **Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.0
+- Checks for updates automatically, or long-press the icon and choose "Check for updates". Updates install silently when Shizuku is authorized; otherwise Android asks you to confirm.
+- It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install 1.1.0 once by hand.
+
+### 🩺 Something not working?
+
+Diagnostics are now built into the main app. **The separate DxVoice Log Helper is no longer needed or offered**, and you can uninstall it.
+
+In the DxVoice-IME settings, find **"Send log to developer"**. It opens a Gmail draft that you review and send yourself. It contains the device model, versions, settings and app activity, never what you said or typed.
 
 ### ✨ Key Features
 
