@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-12-26
+**最後更新日期 / Last Updated**: 2026-12-28
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -13,7 +13,7 @@
 
 ### 1.1 重點摘要
 
-- 開發者沒有架設任何伺服器，不會收到您的錄音、文字或詞庫。
+- 開發者不會收到您的錄音、文字或詞庫。App 唯一會自動傳到開發者資料庫的，是用來計算免費體驗期的裝置代碼雜湊值與開始時間（見 1.6）。
 - 本應用程式不需註冊帳號，不含廣告，不販售個人資料。
 - **語音並非在所有設定下都只在本機處理。** 使用系統語音辨識或您啟用的雲端服務時，語音或文字會傳送給該服務的供應商（詳見 1.3）。
 
@@ -29,10 +29,10 @@
 ### 1.3 語音與文字在哪裡處理
 
 **(1) 裝置端處理**
-已下載 160ms 中英串流語音包並用於中文或英文時，即時辨識在本機執行。SenseVoice / Whisper 離線辨識、CT-Transformer 標點、Qwen2.5 本地修潤與個人聲紋比對也在本機執行。若同時啟用下列雲端功能，結果仍會傳送至雲端。
+已下載中英串流語音包並用於中文或英文時，即時辨識在本機執行。SenseVoice / Whisper 離線辨識、CT-Transformer 標點、Qwen2.5 本地修潤與個人聲紋比對也在本機執行。若同時啟用下列雲端功能，結果仍會傳送至雲端。
 
 **(2) 系統語音辨識服務**
-未使用上述 160ms 串流語音包時，只要裝置有系統語音服務，DxVoice-IME 通常會優先使用它（例如 Google 語音服務，或手機製造商內建的服務），即使已下載其他離線語音包也一樣。音訊由該服務處理，**可能傳送到其供應商的伺服器**，適用該供應商的隱私權政策。部分陸版手機的內建服務會改為直接連結已安裝的 Google 語音服務。
+未使用上述串流語音包時，只要裝置有系統語音服務，DxVoice-IME 通常會優先使用它（例如 Google 語音服務，或手機製造商內建的服務），即使已下載其他離線語音包也一樣。音訊由該服務處理，**可能傳送到其供應商的伺服器**，適用該供應商的隱私權政策。部分陸版手機的內建服務會改為直接連結已安裝的 Google 語音服務。
 
 **(3) Google Gemini（需自行填入 API Key）**
 填入金鑰後，Gemini 修潤預設為啟用。依您選擇的模式，傳送給 Google 的內容包括：
@@ -57,7 +57,7 @@
 | 個人聲紋（選用） | 僅儲存由錄音計算出的特徵數值，不儲存錄音；不上傳，也不包含在備份中 | App 內清除聲紋 |
 | API Key | Gemini 金鑰以加密方式儲存（裝置不支援時退回一般儲存）；自訂端點金鑰儲存在 App 私有空間，未另行加密 | App 內清空欄位或清除 App 資料 |
 
-本應用程式已停用 Android 系統的自動備份。
+Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體驗期紀錄；唯一可能備份的是舊版 App 留下的兌換碼雜湊值（若有）。
 
 ### 1.5 無障礙服務（選用）
 
@@ -77,7 +77,8 @@
 - **模型下載**：從 GitHub 與 Hugging Face 下載語音與語言模型；翻譯模型由 Google ML Kit 下載。這些服務會看到您的 IP 位址等一般連線資訊。
 - **Google ML Kit**：翻譯在本機執行；依 Google 說明，ML Kit 可能向 Google 傳送效能與使用診斷資料。
 - **更新檢查**：僅 GitHub 發行版會向 GitHub 查詢新版本；Google Play 版由 Play 商店更新。
-- **內購**：由 Google Play 帳單系統處理，本應用程式不接觸您的付款資料。兌換碼比對結果以雜湊值存在本機。
+- **免費體驗期紀錄**（Google Play 版）：為避免重裝後重新計算體驗期，App 會把裝置代碼（Android ID）經 SHA-256 雜湊後的值，以及 Pro 與影片翻譯各自的體驗開始時間，以加密連線存到開發者使用的 Google Cloud Firestore 資料庫（位於台灣）。不含姓名、帳號、錄音或文字，不用於廣告或追蹤。Google 會看到您的 IP 位址等一般連線資訊。這筆紀錄會保留以判斷體驗期是否用過，解除安裝不會刪除；如需刪除請依第 3 節聯絡我們。
+- **內購**：由 Google Play 帳單系統處理，本應用程式不接觸您的付款資料。兌換碼由 Google Play 處理。
 
 ### 1.7 備份與還原
 
@@ -86,7 +87,8 @@
 ### 1.8 診斷資料
 
 - App 會在系統日誌寫入技術訊息（例如錯誤代碼、使用的語音服務），並提供僅限系統除錯權限（ADB / Shizuku）讀取的設定摘要，其中不含 API Key 原文、詞庫內容、聲紋或您輸入的文字。
-- 另行安裝的「DxVoice 診斷助手」僅在您手動啟動時擷取裝置型號、系統版本、過濾後的日誌與設定摘要（含端點網址與上一個鍵盤名稱），並開啟電子郵件草稿。**是否寄出由您決定**，建議寄出前先檢視內容。
+- 您可以在「關於」頁選擇把診斷報告寄給開發者。報告包含裝置型號、Android 與 App 版本、去除敏感資料的設定摘要（可能含端點網址與上一個鍵盤名稱），以及本 App 自己的日誌，並以附件開啟電子郵件草稿。**是否寄出由您決定**，建議寄出前先檢視內容；寄出後開發者會收到報告與您的電子郵件地址，僅用於處理問題。
+- 另行安裝的「DxVoice 診斷助手」已停止提供；已安裝的版本僅在您手動啟動時擷取上述類似資料，並開啟電子郵件草稿。
 
 ---
 
@@ -97,7 +99,7 @@ This policy covers the Android voice keyboard **DxVoice-IME** (`com.dx9901mk5.pi
 
 ### 2.1 Summary
 
-- The developer operates no servers and does not receive your audio, text, or dictionary.
+- The developer does not receive your audio, text, or dictionary. The only data the app automatically sends to the developer's database is a hashed device code and start time used to measure the free trial (see 2.6).
 - No account, no ads, no sale of personal data.
 - **Speech is not processed on-device in every configuration.** When the system speech recognizer or a cloud service you enable is used, audio or text is sent to that provider (see 2.3).
 
@@ -112,9 +114,9 @@ When the dictionary-as-reference switch is on, your custom words are also given 
 
 ### 2.3 Where speech and text are processed
 
-**(1) On-device.** With the 160ms Chinese/English streaming pack installed and used for Chinese or English, live recognition runs on your device. SenseVoice / Whisper offline recognition, CT-Transformer punctuation, Qwen2.5 polishing, and voiceprint matching also run locally. If a cloud feature below is also enabled, results are still sent to the cloud.
+**(1) On-device.** With the Chinese/English streaming pack installed and used for Chinese or English, live recognition runs on your device. SenseVoice / Whisper offline recognition, CT-Transformer punctuation, Qwen2.5 polishing, and voiceprint matching also run locally. If a cloud feature below is also enabled, results are still sent to the cloud.
 
-**(2) System speech recognizer.** When the 160ms streaming pack is not in use and your device has a system speech service, DxVoice-IME normally prefers it (such as Google speech services or a manufacturer's service), even if other offline packs are installed. That service processes your audio and **may send it to its provider's servers** under the provider's privacy policy. On some devices whose built-in service is problematic, the app binds to an installed Google speech service instead.
+**(2) System speech recognizer.** When the streaming pack is not in use and your device has a system speech service, DxVoice-IME normally prefers it (such as Google speech services or a manufacturer's service), even if other offline packs are installed. That service processes your audio and **may send it to its provider's servers** under the provider's privacy policy. On some devices whose built-in service is problematic, the app binds to an installed Google speech service instead.
 
 **(3) Google Gemini (requires your own API key).** Gemini polishing is on by default once a key is saved. Depending on the mode, Google receives:
 - the transcript, or the audio itself (audio mode);
@@ -137,7 +139,7 @@ Retention and use by these third parties are governed by their own policies and 
 | Voiceprint (optional) | Only numeric features computed from your samples, not the recordings; never uploaded or backed up | Clear the voiceprint in the app |
 | API keys | The Gemini key is stored encrypted (falls back to regular storage if the device does not support it); custom endpoint keys are kept in app-private storage without additional encryption | Empty the field or clear app data |
 
-Android's automatic system backup is disabled for this app.
+Android's automatic system backup does not include settings, dictionary, voiceprint, API keys, or trial records. The only item it may include is a hash of a code redeemed in an older version of the app, if present.
 
 ### 2.5 Accessibility Service (optional)
 
@@ -157,7 +159,8 @@ These require access to window information; item 4 briefly reads the text of the
 - **Model downloads**: from GitHub and Hugging Face; translation models are downloaded by Google ML Kit. These services see ordinary connection data such as your IP address.
 - **Google ML Kit**: translation runs on-device; according to Google, ML Kit may send performance and usage diagnostics to Google.
 - **Update checks**: only the GitHub build queries GitHub; the Google Play build is updated by Play.
-- **Payments**: handled by Google Play Billing; the app never sees your payment details. Redeemed codes are recorded locally as a hash.
+- **Free trial record** (Google Play build): so that reinstalling does not restart the trial, the app stores a SHA-256 hash of the device code (Android ID) and the start times of the Pro and Video translate trials in the developer's Google Cloud Firestore database (located in Taiwan), over an encrypted connection. It contains no name, account, audio, or text, and is not used for ads or tracking. Google sees ordinary connection data such as your IP address. The record is kept to tell whether the trial was used and is not removed when you uninstall; contact us (section 3) to request deletion.
+- **Payments**: handled by Google Play Billing; the app never sees your payment details. Promo codes are redeemed through Google Play.
 
 ### 2.7 Backup and restore
 
@@ -166,7 +169,8 @@ Written only when you ask, to the location you pick in the system file picker (l
 ### 2.8 Diagnostics
 
 - The app writes technical messages to the system log (e.g. error codes, which speech service was used) and offers a settings summary readable only with system debugging permission (ADB / Shizuku). It contains no raw API keys, dictionary contents, voiceprint, or typed text.
-- The separately installed **DxVoice Log Helper** collects device model, Android version, filtered logs, and a settings summary (including endpoint addresses and the previous keyboard name) only when you start it, then opens an email draft. **You decide whether to send it**; please review it first.
+- On the About page you can choose to send a diagnostic report to the developer. It contains the device model, Android and app versions, a sanitized settings summary (may include endpoint addresses and the previous keyboard name), and this app's own log, attached to an email draft. **You decide whether to send it**; please review it first. If you send it, the developer receives the report and your email address, used only to handle the issue.
+- The separately installed **DxVoice Log Helper** is no longer offered. Existing installations collect similar data only when you start them, then open an email draft.
 
 ---
 
