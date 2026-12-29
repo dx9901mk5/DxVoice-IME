@@ -5,6 +5,13 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## PC 版 0.3.0（2026-12-29）— 首次發布 / First PC release
+- 新增 Windows 版「影片語音翻譯」：即時翻譯電腦正在播放的影片，並用語音唸出來。
+- 可用 Gemini 雲端翻譯，或下載語言包後完全離線翻譯。
+- 可從手機 App 的備份還原、同步與清除 API 金鑰。
+- [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.0)
+- New Windows video voice translator: cloud (Gemini) or fully offline with downloadable language packs. API keys can be restored and synced from the phone app's backup.
+
 ## 3.4.61（2026-12-12）— 正式版 / Production
 - 正式版更新為最新內容：雲端分頁單一「雲端 AI 使用方式」選擇、自訂 API 測試連線、預設模型統一。
 - Production updated to the latest build: one "Cloud AI mode" choice, custom API connection test, unified default model.

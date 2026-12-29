@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-12-28
+**最後更新日期 / Last Updated**: 2026-12-29
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -90,6 +90,14 @@ Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體�
 - 您可以在「關於」頁選擇把診斷報告寄給開發者。報告包含裝置型號、Android 與 App 版本、去除敏感資料的設定摘要（可能含端點網址與上一個鍵盤名稱），以及本 App 自己的日誌，並以附件開啟電子郵件草稿。**是否寄出由您決定**，建議寄出前先檢視內容；寄出後開發者會收到報告與您的電子郵件地址，僅用於處理問題。
 - 另行安裝的「DxVoice 診斷助手」已停止提供；已安裝的版本僅在您手動啟動時擷取上述類似資料，並開啟電子郵件草稿。
 
+### 1.9 PC 版「影片語音翻譯」（Windows）
+
+- 只在您按下「開始翻譯」後擷取電腦正在播放的聲音，不使用麥克風、不錄畫面，也不儲存聲音或翻譯文字。按「停止」即結束。
+- **離線翻譯**：聲音與文字都在您的電腦上處理，不會送出。
+- **雲端翻譯**：聲音以加密連線傳到 Google Gemini，使用您自己的 API 金鑰，依 Google 的條款處理。
+- API 金鑰以您的 Windows 帳號加密，只存在這台電腦；只有您按「匯出給手機」時才會寫成未加密的檔案。同步時只讀取您指定資料夾裡的手機備份檔。
+- 下載語言包時會連到 GitHub，GitHub 會看到您的 IP 位址等一般連線資訊。開發者不會收到您的聲音、文字、金鑰或使用紀錄。
+
 ---
 
 <a id="english"></a>
@@ -171,6 +179,14 @@ Written only when you ask, to the location you pick in the system file picker (l
 - The app writes technical messages to the system log (e.g. error codes, which speech service was used) and offers a settings summary readable only with system debugging permission (ADB / Shizuku). It contains no raw API keys, dictionary contents, voiceprint, or typed text.
 - On the About page you can choose to send a diagnostic report to the developer. It contains the device model, Android and app versions, a sanitized settings summary (may include endpoint addresses and the previous keyboard name), and this app's own log, attached to an email draft. **You decide whether to send it**; please review it first. If you send it, the developer receives the report and your email address, used only to handle the issue.
 - The separately installed **DxVoice Log Helper** is no longer offered. Existing installations collect similar data only when you start them, then open an email draft.
+
+### 2.9 PC version: Video voice translator (Windows)
+
+- Captures the sound your PC is playing only after you press Start. It does not use the microphone or record the screen, and it does not save audio or translations. Press Stop to end.
+- **Offline translation**: audio and text are processed on your PC and are not sent anywhere.
+- **Cloud translation**: audio is sent to Google Gemini over an encrypted connection with your own API key, under Google's terms.
+- API keys are encrypted with your Windows account and stay on this PC. They are written to an unencrypted file only if you choose to export them to your phone. Sync reads only phone backup files in the folder you pick.
+- Downloading language packs connects to GitHub, which sees ordinary connection data such as your IP address. The developer does not receive your audio, text, keys, or usage records.
 
 ---
 
