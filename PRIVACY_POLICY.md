@@ -96,7 +96,7 @@ Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體�
 - **離線翻譯**：聲音與文字都在您的電腦上處理，不會送出。
 - **雲端翻譯**：聲音以加密連線傳到 Google Gemini，使用您自己的 API 金鑰，依 Google 的條款處理。
 - API 金鑰以您的 Windows 帳號加密，只存在這台電腦；只有您按「匯出給手機」時才會寫成未加密的檔案。同步時只讀取您指定資料夾裡的手機備份檔。
-- 下載語言包時會連到 GitHub，GitHub 會看到您的 IP 位址等一般連線資訊。開發者不會收到您的聲音、文字、金鑰或使用紀錄。
+- 下載語言包，以及開啟程式時和每 6 小時檢查更新（可關閉）時會連到 GitHub，GitHub 會看到您的 IP 位址等一般連線資訊。開發者不會收到您的聲音、文字、金鑰或使用紀錄。
 
 ---
 
@@ -186,7 +186,7 @@ Written only when you ask, to the location you pick in the system file picker (l
 - **Offline translation**: audio and text are processed on your PC and are not sent anywhere.
 - **Cloud translation**: audio is sent to Google Gemini over an encrypted connection with your own API key, under Google's terms.
 - API keys are encrypted with your Windows account and stay on this PC. They are written to an unencrypted file only if you choose to export them to your phone. Sync reads only phone backup files in the folder you pick.
-- Downloading language packs connects to GitHub, which sees ordinary connection data such as your IP address. The developer does not receive your audio, text, keys, or usage records.
+- Downloading language packs and checking for updates (at start and every 6 hours; can be turned off) connect to GitHub, which sees ordinary connection data such as your IP address. The developer does not receive your audio, text, keys, or usage records.
 
 ---
 

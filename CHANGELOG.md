@@ -5,6 +5,14 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## PC 版 0.3.1（2026-12-29）
+- 每一句都會唸完，不再略過；落後時加快語速。按「停止」立刻停。
+- 修正影片音量偏小時，離線翻譯黏句或漏字；斷句更完整。
+- 雲端翻譯換線時不再丟掉翻到一半的句子。
+- 新增自動檢查更新（0.3.0 需手動下載一次）。
+- [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.1)
+- Every sentence is spoken in full; offline splitting fixed for quiet videos; built-in update check.
+
 ## PC 版 0.3.0（2026-12-29）— 首次發布 / First PC release
 - 新增 Windows 版「影片語音翻譯」：即時翻譯電腦正在播放的影片，並用語音唸出來。
 - 可用 Gemini 雲端翻譯，或下載語言包後完全離線翻譯。
