@@ -63,6 +63,20 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 - 會自動檢查更新，也可長按圖示選「檢查更新」。已授權 Shizuku 時靜默安裝，否則由系統請您確認。
 - 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次 1.1.0。
 
+### 📞 LINE、Meet 等通話錄音
+
+Android 不讓一般 App 讀取通話聲音，所以**會議記錄平常無法正常錄 LINE、Meet 等通話**，只能開擴音由麥克風收音，效果看手機而定。
+
+手機同時符合下列條件時，會議記錄才會出現「通話錄音」選項：
+
+1. Android 14 以上，且系統保留擷取通話聲音的權限（各廠牌不同，Android CN 會顯示是否支援）。
+2. 已安裝並啟動 [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)，Play 商店版即可。手機重開機後通常要再啟動一次。
+3. 已安裝 [Android CN（Android-CN-System-Enhancer）](https://github.com/dx9901mk5/Android-CN-System-Enhancer)，授權 Shizuku，並在 Tab 1 下方開啟「通話錄音」。
+
+- **請在撥打或接聽前先按「通話錄音」**，通話開始後才按可能錄不到對方。
+- 聲音由 Android CN 擷取後直接交給 DxVoice-IME，Android CN 不另存錄音。
+- 錄音前請先取得對方同意，並遵守當地法律。
+
 ### 🩺 遇到異常？
 
 診斷功能已整合到主體 App，**不需要另外安裝「DxVoice 診斷助手」，該工具已停止提供**，裝過的可以直接解除安裝。
@@ -133,6 +147,20 @@ Opens the floating video translation window from your phone's side panel (vivo, 
 - **Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.0
 - Checks for updates automatically, or long-press the icon and choose "Check for updates". Updates install silently when Shizuku is authorized; otherwise Android asks you to confirm.
 - It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install 1.1.0 once by hand.
+
+### 📞 Recording LINE, Meet and other calls
+
+Android does not let ordinary apps read call audio, so **meeting notes cannot normally record LINE, Meet and other calls**. You can only turn on speakerphone and use the microphone, and results depend on the phone.
+
+The "Record call" option appears in meeting notes only when the phone meets all of these:
+
+1. Android 14 or later, and the system keeps the permission to capture call audio. This varies by brand; Android CN shows whether your phone is supported.
+2. [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) is installed and running. The Play Store version works. It usually has to be started again after a restart.
+3. [Android CN (Android-CN-System-Enhancer)](https://github.com/dx9901mk5/Android-CN-System-Enhancer) is installed and authorized in Shizuku, with "Call recording" turned on at the bottom of Tab 1.
+
+- **Tap "Record call" before you call or answer.** If you start later, the other side may be silent.
+- Android CN passes the sound straight to DxVoice-IME and does not keep a recording.
+- Get consent first and follow your local laws.
 
 ### 🩺 Something not working?
 
