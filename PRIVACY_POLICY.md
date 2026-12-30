@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-12-29
+**最後更新日期 / Last Updated**: 2026-12-30
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -19,10 +19,11 @@
 
 ### 1.2 麥克風 (`RECORD_AUDIO`)
 
-- 僅在語音輸入、錄製個人聲紋，或您在「影片翻譯」中選擇麥克風收音並按下「開始翻譯」時使用麥克風。預設切換到 DxVoice-IME 後即自動開始收音，可在設定中關閉。
+- 僅在語音輸入、錄製個人聲紋、您啟動的會議記錄，或您在「影片翻譯」中選擇麥克風收音並按下「開始翻譯」時使用麥克風。預設切換到 DxVoice-IME 後即自動開始收音，可在設定中關閉。
 - **影片翻譯**：預設擷取手機上其他 App 播放的聲音（經系統螢幕擷取授權，只取聲音、不錄畫面）；您也可以手動改用手機麥克風收周圍的聲音。收音期間會顯示浮動視窗與系統通知，按「停止」即結束。聲音只用於當次辨識與翻譯，不保存。離線辨識時在本機處理；選用雲端辨識或 Gemini Live Translate 時，聲音會傳送給您選擇的供應商。
 - 偵測到密碼輸入框時不收音。
-- 錄音用於當次辨識，不保存錄音紀錄。上傳雲端端點前若需壓縮，會在 App 快取建立暫存音訊檔，壓縮後立即刪除。
+- **會議記錄**：您按下「開始錄音」或「錄螢幕＋聲音」後才開始，期間會顯示系統通知，按「結束並整理」即停止。錄音檔、逐字稿、摘要，以及您選擇錄製的螢幕影片，會保存在 App 內與您選擇的資料夾。錄螢幕前系統會先請您同意；影片包含當時畫面上的所有內容（例如通知），也會收錄手機正在播放的聲音。Android 不允許一般 App 直接讀取通話聲音，通話時只能由麥克風收到擴音的聲音。若您另外安裝並啟用 Android CN 與 Shizuku，且按下「通話錄音」，雙方通話聲音會由 Android CN 擷取後在手機內直接交給本 App，按「結束並整理」即停止；請先取得對方同意。您也可以選擇手機裡現成的錄音或影片檔匯入，App 只讀取您選的檔案，不會更動原檔。分辨講話的人只在手機上處理，聲音特徵不儲存、不上傳。只有您選擇雲端辨識或摘要時，錄音或文字才會傳送給您選擇的供應商；螢幕影片不會上傳。
+- 語音輸入與影片翻譯的錄音只用於當次辨識，不保存。上傳雲端端點前若需壓縮，會在 App 快取建立暫存音訊檔，壓縮後立即刪除。
 
 另外，開啟「詞庫作為辨識依據」時，您的自定義詞彙也會提供給裝置端系統辨識器作為提示（Android 13 以上）。
 
@@ -55,6 +56,7 @@
 | 設定與鍵盤紀錄 | 偏好設定、上一個使用的鍵盤名稱、懸浮球位置等 | 清除 App 資料或解除安裝 |
 | 自定義詞庫與慣用語 | 啟用自動學習（預設開啟）時，App 會比對您在上屏後短時間內的手動修改，並記錄重複出現的英數詞彙 | App 內刪除或關閉自動學習 |
 | 個人聲紋（選用） | 僅儲存由錄音計算出的特徵數值，不儲存錄音；不上傳，也不包含在備份中 | App 內清除聲紋 |
+| 會議記錄 | 錄音、逐字稿、摘要、筆記，以及您選擇錄製的螢幕影片；同時存一份到您選擇的資料夾 | App 內「移除」只刪除 App 內的資料；資料夾裡的檔案請用檔案管理器刪除 |
 | API Key | Gemini 金鑰以加密方式儲存（裝置不支援時退回一般儲存）；自訂端點金鑰儲存在 App 私有空間，未另行加密 | App 內清空欄位或清除 App 資料 |
 
 Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體驗期紀錄；唯一可能備份的是舊版 App 留下的兌換碼雜湊值（若有）。
@@ -73,11 +75,11 @@ Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體�
 
 ### 1.6 其他權限與網路連線
 
-- **懸浮視窗、通知、前景服務、開機啟動、震動**：用於懸浮語音球及其在開機或更新後恢復。
+- **懸浮視窗、通知、前景服務、開機啟動、震動**：用於懸浮語音球及其在開機或更新後恢復、影片翻譯與會議記錄的浮動工具列，以及錄音與背景整理。
 - **模型下載**：從 GitHub 與 Hugging Face 下載語音與語言模型；翻譯模型由 Google ML Kit 下載。這些服務會看到您的 IP 位址等一般連線資訊。
 - **Google ML Kit**：翻譯在本機執行；依 Google 說明，ML Kit 可能向 Google 傳送效能與使用診斷資料。
 - **更新檢查**：僅 GitHub 發行版會向 GitHub 查詢新版本；Google Play 版由 Play 商店更新。
-- **免費體驗期紀錄**（Google Play 版）：為避免重裝後重新計算體驗期，App 會把裝置代碼（Android ID）經 SHA-256 雜湊後的值，以及 Pro 與影片翻譯各自的體驗開始時間，以加密連線存到開發者使用的 Google Cloud Firestore 資料庫（位於台灣）。不含姓名、帳號、錄音或文字，不用於廣告或追蹤。Google 會看到您的 IP 位址等一般連線資訊。這筆紀錄會保留以判斷體驗期是否用過，解除安裝不會刪除；如需刪除請依第 3 節聯絡我們。
+- **免費體驗期紀錄**（Google Play 版）：為避免重裝後重新計算體驗期，App 會把裝置代碼（Android ID）經 SHA-256 雜湊後的值，以及 Pro、影片翻譯與會議記錄各自的體驗開始時間（會議記錄在 BETA 免費期間不記錄），以加密連線存到開發者使用的 Google Cloud Firestore 資料庫（位於台灣）。不含姓名、帳號、錄音或文字，不用於廣告或追蹤。Google 會看到您的 IP 位址等一般連線資訊。這筆紀錄會保留以判斷體驗期是否用過，解除安裝不會刪除；如需刪除請依第 3 節聯絡我們。
 - **內購**：由 Google Play 帳單系統處理，本應用程式不接觸您的付款資料。兌換碼由 Google Play 處理。
 
 ### 1.7 備份與還原
@@ -89,7 +91,6 @@ Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體�
 - App 會在系統日誌寫入技術訊息（例如錯誤代碼、使用的語音服務），並提供僅限系統除錯權限（ADB / Shizuku）讀取的設定摘要，其中不含 API Key 原文、詞庫內容、聲紋或您輸入的文字。
 - 您可以在「關於」頁選擇把診斷報告寄給開發者。報告包含裝置型號、Android 與 App 版本、去除敏感資料的設定摘要（可能含端點網址與上一個鍵盤名稱），以及本 App 自己的日誌，並以附件開啟電子郵件草稿。**是否寄出由您決定**，建議寄出前先檢視內容；寄出後開發者會收到報告與您的電子郵件地址，僅用於處理問題。
 - 另行安裝的「DxVoice 診斷助手」已停止提供；已安裝的版本僅在您手動啟動時擷取上述類似資料，並開啟電子郵件草稿。
-
 ### 1.9 PC 版「影片語音翻譯」（Windows）
 
 - 只在您按下「開始翻譯」後擷取電腦正在播放的聲音，不使用麥克風、不錄畫面，也不儲存聲音或翻譯文字。按「停止」即結束。
@@ -114,9 +115,10 @@ This policy covers the Android voice keyboard **DxVoice-IME** (`com.dx9901mk5.pi
 ### 2.2 Microphone (`RECORD_AUDIO`)
 
 - **Video translate:** by default it captures sound played by other apps on your phone (with the system screen capture consent; sound only, the screen is not recorded). You can manually switch to the phone microphone to pick up sound around you. A floating window and a system notification are shown while listening, and Stop ends it. Sound is used only for the current recognition and translation and is not stored. Offline recognition runs on your device; with cloud recognition or Gemini Live Translate, the sound is sent to the provider you chose.
-- Used only for voice input, voiceprint enrollment, and Video translate when you choose a microphone source and tap Start. By default, recording starts as soon as you switch to DxVoice-IME; you can turn this off.
+- Used only for voice input, voiceprint enrollment, meeting notes you start, and Video translate when you choose a microphone source and tap Start. By default, recording starts as soon as you switch to DxVoice-IME; you can turn this off.
 - No recording in password fields.
-- Audio is used for the current request and no recording history is kept. When compression is needed before a cloud upload, a temporary file is created in the app cache and deleted right after.
+- **Meeting notes:** recording starts only after you tap Start recording or Record screen and sound, shows a system notification, and ends when you tap Stop. The recording, transcript, summary, and any screen video you choose to record are kept in the app and in the folder you choose. Android asks for your consent before the screen is recorded; the video contains everything shown on screen (such as notifications) and the sound your phone is playing. Android does not let ordinary apps read call audio directly, so during calls only the speakerphone sound picked up by the microphone is recorded. If you separately install and enable Android CN and Shizuku and tap Record call, Android CN captures both sides of the call and passes the sound to this app on your phone until you tap Stop; get the other side's consent first. You can also import existing audio or video files; the app reads only the files you pick and does not change them. Speakers are told apart on your device only, and voice features are not stored or uploaded. Audio or text is sent to a provider only if you choose cloud transcription or summaries. Screen videos are never uploaded.
+- For voice input and Video translate, audio is used for the current request and no recording history is kept. When compression is needed before a cloud upload, a temporary file is created in the app cache and deleted right after.
 
 When the dictionary-as-reference switch is on, your custom words are also given to the on-device system recognizer as hints (Android 13+).
 
@@ -145,6 +147,7 @@ Retention and use by these third parties are governed by their own policies and 
 | Settings and keyboard memory | Preferences, name of the previously used keyboard, floating button position, etc. | Clear app data or uninstall |
 | Custom dictionary and learned phrases | With auto-learning on (default), the app compares manual edits made shortly after text is inserted, and records recurring alphanumeric terms | Delete in the app or turn auto-learning off |
 | Voiceprint (optional) | Only numeric features computed from your samples, not the recordings; never uploaded or backed up | Clear the voiceprint in the app |
+| Meeting notes | Recordings, transcripts, summaries, your notes, and any screen video you choose to record; a copy is saved in the folder you choose | Remove in the app deletes only the copy in the app; delete the files in your folder with a file manager |
 | API keys | The Gemini key is stored encrypted (falls back to regular storage if the device does not support it); custom endpoint keys are kept in app-private storage without additional encryption | Empty the field or clear app data |
 
 Android's automatic system backup does not include settings, dictionary, voiceprint, API keys, or trial records. The only item it may include is a hash of a code redeemed in an older version of the app, if present.
@@ -163,11 +166,11 @@ These require access to window information; item 4 briefly reads the text of the
 
 ### 2.6 Other permissions and network connections
 
-- **Overlay, notifications, foreground service, boot start, vibration**: for the floating button and restoring it after a restart or update.
+- **Overlay, notifications, foreground service, boot start, vibration**: for the floating button and restoring it after a restart or update, the floating toolbars of Video translate and meeting notes, and recording and background processing.
 - **Model downloads**: from GitHub and Hugging Face; translation models are downloaded by Google ML Kit. These services see ordinary connection data such as your IP address.
 - **Google ML Kit**: translation runs on-device; according to Google, ML Kit may send performance and usage diagnostics to Google.
 - **Update checks**: only the GitHub build queries GitHub; the Google Play build is updated by Play.
-- **Free trial record** (Google Play build): so that reinstalling does not restart the trial, the app stores a SHA-256 hash of the device code (Android ID) and the start times of the Pro and Video translate trials in the developer's Google Cloud Firestore database (located in Taiwan), over an encrypted connection. It contains no name, account, audio, or text, and is not used for ads or tracking. Google sees ordinary connection data such as your IP address. The record is kept to tell whether the trial was used and is not removed when you uninstall; contact us (section 3) to request deletion.
+- **Free trial record** (Google Play build): so that reinstalling does not restart the trial, the app stores a SHA-256 hash of the device code (Android ID) and the start times of the Pro, Video translate, and meeting notes trials (meeting notes are not recorded while the beta is free) in the developer's Google Cloud Firestore database (located in Taiwan), over an encrypted connection. It contains no name, account, audio, or text, and is not used for ads or tracking. Google sees ordinary connection data such as your IP address. The record is kept to tell whether the trial was used and is not removed when you uninstall; contact us (section 3) to request deletion.
 - **Payments**: handled by Google Play Billing; the app never sees your payment details. Promo codes are redeemed through Google Play.
 
 ### 2.7 Backup and restore
@@ -179,7 +182,6 @@ Written only when you ask, to the location you pick in the system file picker (l
 - The app writes technical messages to the system log (e.g. error codes, which speech service was used) and offers a settings summary readable only with system debugging permission (ADB / Shizuku). It contains no raw API keys, dictionary contents, voiceprint, or typed text.
 - On the About page you can choose to send a diagnostic report to the developer. It contains the device model, Android and app versions, a sanitized settings summary (may include endpoint addresses and the previous keyboard name), and this app's own log, attached to an email draft. **You decide whether to send it**; please review it first. If you send it, the developer receives the report and your email address, used only to handle the issue.
 - The separately installed **DxVoice Log Helper** is no longer offered. Existing installations collect similar data only when you start them, then open an email draft.
-
 ### 2.9 PC version: Video voice translator (Windows)
 
 - Captures the sound your PC is playing only after you press Start. It does not use the microphone or record the screen, and it does not save audio or translations. Press Stop to end.

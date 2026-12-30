@@ -63,19 +63,24 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 - 會自動檢查更新，也可長按圖示選「檢查更新」。已授權 Shizuku 時靜默安裝，否則由系統請您確認。
 - 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次 1.1.0。
 
+### 📝 會議記錄（BETA，3.4.94 起）
+
+按下錄音就能記錄會議：分辨講話的人、轉成逐字稿、整理摘要與待辦，行程可以加到日曆。也能錄螢幕，或匯入現成的錄音檔與影片。BETA 期間免費。
+
+- 分人在手機上處理；轉文字可選離線或雲端，雲端與 AI 摘要使用您自己的 API 金鑰。沒有金鑰時，摘要改用關鍵字挑重點。
+- 錄音前請先取得對方同意。
+
 ### 📞 LINE、Meet 等通話錄音
 
-Android 不讓一般 App 讀取通話聲音，所以**會議記錄平常無法正常錄 LINE、Meet 等通話**，只能開擴音由麥克風收音，效果看手機而定。
+Android 不讓一般 App 讀取通話聲音，所以**會議記錄無法正常錄 LINE、Meet 等通話**，只能開擴音由麥克風收音，效果看手機而定；戴耳機只會錄到自己。
 
-手機同時符合下列條件時，會議記錄才會出現「通話錄音」選項：
+另一個 App [Android CN（Android-CN-System-Enhancer）](https://github.com/dx9901mk5/Android-CN-System-Enhancer) 正在**測試** LINE 通話錄音，錄好的檔案可以用會議記錄的「匯入錄音檔」轉成逐字稿：
 
-1. Android 14 以上，且系統保留擷取通話聲音的權限（各廠牌不同，Android CN 會顯示是否支援）。
-2. 已安裝並啟動 [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)，Play 商店版即可。手機重開機後通常要再啟動一次。
-3. 已安裝 [Android CN（Android-CN-System-Enhancer）](https://github.com/dx9901mk5/Android-CN-System-Enhancer)，授權 Shizuku，並在 Tab 1 下方開啟「通話錄音」。
+1. 需要安裝並啟動 [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)，Play 商店版即可。手機重開機後通常要再啟動一次。
+2. 能不能錄到對方由手機系統決定，**不保證每支手機都能用**。例如 vivo 預設會擋掉對方的聲音，國際版（含台灣版）可能只錄得到自己。
+3. DxVoice-IME 內直接錄通話的選項還在開發，偵測到條件符合時才會出現。
 
-- **請在撥打或接聽前先按「通話錄音」**，通話開始後才按可能錄不到對方。
-- 聲音由 Android CN 擷取後直接交給 DxVoice-IME，Android CN 不另存錄音。
-- 錄音前請先取得對方同意，並遵守當地法律。
+請先取得對方同意，並遵守當地法律。
 
 ### 🩺 遇到異常？
 
@@ -148,19 +153,24 @@ Opens the floating video translation window from your phone's side panel (vivo, 
 - Checks for updates automatically, or long-press the icon and choose "Check for updates". Updates install silently when Shizuku is authorized; otherwise Android asks you to confirm.
 - It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install 1.1.0 once by hand.
 
+### 📝 Meeting notes (BETA, from 3.4.94)
+
+Tap record to capture a meeting: it tells speakers apart, writes a transcript, and lists a summary and to-dos, and events can be added to your calendar. You can also record the screen or import existing audio and video files. Free during the beta.
+
+- Speakers are told apart on your phone. Transcription can be offline or cloud; cloud transcription and AI summaries use your own API key. Without a key, key points are picked by keywords.
+- Get consent before recording.
+
 ### 📞 Recording LINE, Meet and other calls
 
-Android does not let ordinary apps read call audio, so **meeting notes cannot normally record LINE, Meet and other calls**. You can only turn on speakerphone and use the microphone, and results depend on the phone.
+Android does not let ordinary apps read call audio, so **meeting notes cannot normally record LINE, Meet and other calls**. You can only turn on speakerphone and use the microphone, and results depend on the phone. With headphones only your voice is recorded.
 
-The "Record call" option appears in meeting notes only when the phone meets all of these:
+A separate app, [Android CN (Android-CN-System-Enhancer)](https://github.com/dx9901mk5/Android-CN-System-Enhancer), is **testing** LINE call recording. Use "Import recording" in meeting notes to turn its files into transcripts:
 
-1. Android 14 or later, and the system keeps the permission to capture call audio. This varies by brand; Android CN shows whether your phone is supported.
-2. [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) is installed and running. The Play Store version works. It usually has to be started again after a restart.
-3. [Android CN (Android-CN-System-Enhancer)](https://github.com/dx9901mk5/Android-CN-System-Enhancer) is installed and authorized in Shizuku, with "Call recording" turned on at the bottom of Tab 1.
+1. [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) must be installed and running. The Play Store version works. It usually has to be started again after a restart.
+2. Whether the other side is recorded depends on the phone's system, and **it is not guaranteed on every phone**. For example, vivo blocks the other side by default, and global models (including Taiwan) may record only your own voice.
+3. Recording calls directly inside DxVoice-IME is still in development. The option appears only when the phone meets the conditions.
 
-- **Tap "Record call" before you call or answer.** If you start later, the other side may be silent.
-- Android CN passes the sound straight to DxVoice-IME and does not keep a recording.
-- Get consent first and follow your local laws.
+Get consent first and follow your local laws.
 
 ### 🩺 Something not working?
 
