@@ -72,13 +72,13 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 
 ### 📞 LINE、Meet 等通話錄音
 
-Android 不讓一般 App 讀取通話聲音，所以**會議記錄無法正常錄 LINE、Meet 等通話**，只能開擴音由麥克風收音，效果看手機而定；戴耳機只會錄到自己。
+DxVoice-IME **只做會議錄音，不錄通訊軟體的通話**。Android 不讓一般 App 讀取通話聲音，在 DxVoice-IME 只能開擴音由麥克風收音，效果看手機而定；戴耳機只會錄到自己。
 
-另一個 App [Android CN（Android-CN-System-Enhancer）](https://github.com/dx9901mk5/Android-CN-System-Enhancer) 正在**測試** LINE 通話錄音，錄好的檔案可以用會議記錄的「匯入錄音檔」轉成逐字稿：
+通話錄音由另一個 App [Android CN（Android-CN-System-Enhancer）](https://github.com/dx9901mk5/Android-CN-System-Enhancer) 負責，需要 [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)。條件、支援的手機與設定方法請看它的說明，**不保證每支手機都能錄到對方**。
 
-1. 需要安裝並啟動 [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)，Play 商店版即可。手機重開機後通常要再啟動一次。
-2. 能不能錄到對方由手機系統決定，**不保證每支手機都能用**。例如 vivo 預設會擋掉對方的聲音，國際版（含台灣版）可能只錄得到自己。
-3. DxVoice-IME 內直接錄通話的選項還在開發，偵測到條件符合時才會出現。
+- DxVoice-IME 3.4.95 起，手機裝了 Android CN 時，會議記錄頁會出現開啟它的選項。
+- Android CN 支援交接的版本錄完後，可以把錄音檔交給 DxVoice-IME，整理成逐字稿、摘要與行程；行程由您確認後才加到日曆。也可以用「匯入錄音檔」自己選檔案。
+- AI 摘要需要自己的 API 金鑰；沒有金鑰時用關鍵字挑重點。
 
 請先取得對方同意，並遵守當地法律。
 
@@ -162,13 +162,13 @@ Tap record to capture a meeting: it tells speakers apart, writes a transcript, a
 
 ### 📞 Recording LINE, Meet and other calls
 
-Android does not let ordinary apps read call audio, so **meeting notes cannot normally record LINE, Meet and other calls**. You can only turn on speakerphone and use the microphone, and results depend on the phone. With headphones only your voice is recorded.
+DxVoice-IME **records meetings only, not calls in messaging apps**. Android does not let ordinary apps read call audio, so in DxVoice-IME you can only turn on speakerphone and use the microphone, and results depend on the phone. With headphones only your voice is recorded.
 
-A separate app, [Android CN (Android-CN-System-Enhancer)](https://github.com/dx9901mk5/Android-CN-System-Enhancer), is **testing** LINE call recording. Use "Import recording" in meeting notes to turn its files into transcripts:
+Call recording is done by a separate app, [Android CN (Android-CN-System-Enhancer)](https://github.com/dx9901mk5/Android-CN-System-Enhancer), which needs [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api). See its page for requirements, supported phones and setup. **Recording the other side is not guaranteed on every phone.**
 
-1. [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) must be installed and running. The Play Store version works. It usually has to be started again after a restart.
-2. Whether the other side is recorded depends on the phone's system, and **it is not guaranteed on every phone**. For example, vivo blocks the other side by default, and global models (including Taiwan) may record only your own voice.
-3. Recording calls directly inside DxVoice-IME is still in development. The option appears only when the phone meets the conditions.
+- From DxVoice-IME 3.4.95, the meeting notes page shows an option to open Android CN when it is installed.
+- Versions of Android CN that support it can hand a finished recording to DxVoice-IME for a transcript, summary and events. Events are added to your calendar only after you confirm. You can also pick files yourself with "Import recording".
+- AI summaries need your own API key; without one, key points are picked by keywords.
 
 Get consent first and follow your local laws.
 
