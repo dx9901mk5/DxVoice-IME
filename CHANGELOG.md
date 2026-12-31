@@ -5,6 +5,11 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## PC 版 0.3.2（2026-12-31）
+- 介面支援 17 種語言，可在「設定」更換。
+- [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
+- Interface available in 17 languages.
+
 ## PC 版 0.3.1（2026-12-29）
 - 每一句都會唸完，不再略過；落後時加快語速。按「停止」立刻停。
 - 修正影片音量偏小時，離線翻譯黏句或漏字；斷句更完整。
