@@ -61,9 +61,9 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 
 從手機側邊欄（例如 vivo）或桌面，一按就開啟影片翻譯浮動視窗。需要 DxVoice-IME 3.4.86 以上。
 
-- **下載**：https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.0
+- **下載**：https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.1
 - 會自動檢查更新，也可長按圖示選「檢查更新」。已授權 Shizuku 時靜默安裝，否則由系統請您確認。
-- 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次 1.1.0。
+- 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次新版。
 
 ### 📝 會議記錄（BETA，3.4.94 起）
 
@@ -151,9 +151,9 @@ The app checks GitHub for new versions and asks before updating (turn it off und
 
 Opens the floating video translation window from your phone's side panel (vivo, for example) or home screen. Requires DxVoice-IME 3.4.86 or later.
 
-- **Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.0
+- **Download**: https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.1
 - Checks for updates automatically, or long-press the icon and choose "Check for updates". Updates install silently when Shizuku is authorized; otherwise Android asks you to confirm.
-- It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install 1.1.0 once by hand.
+- It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install the new version once by hand.
 
 ### 📝 Meeting notes (BETA, from 3.4.94)
 
