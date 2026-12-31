@@ -65,9 +65,9 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 - 會自動檢查更新，也可長按圖示選「檢查更新」。已授權 Shizuku 時靜默安裝，否則由系統請您確認。
 - 不收音，只會連到 GitHub 檢查與下載更新。1.0.0 沒有更新功能，請手動安裝一次新版。
 
-### 📝 會議記錄（BETA，3.4.94 起）
+### 📝 會議記錄（3.4.94 起）
 
-按下錄音就能記錄會議：分辨講話的人、轉成逐字稿、整理摘要與待辦，行程可以加到日曆。也能錄螢幕，或匯入現成的錄音檔與影片。BETA 期間免費。
+按下錄音就能記錄會議：分辨講話的人、轉成逐字稿、整理摘要與待辦，行程可以加到日曆。也能錄螢幕，或匯入現成的錄音檔與影片。3.4.97 起可免費體驗 5 天，之後一次買斷。
 
 - 分人在手機上處理；轉文字可選離線或雲端，雲端與 AI 摘要使用您自己的 API 金鑰。沒有金鑰時，摘要改用關鍵字挑重點。
 - 錄音前請先取得對方同意。
@@ -155,9 +155,9 @@ Opens the floating video translation window from your phone's side panel (vivo, 
 - Checks for updates automatically, or long-press the icon and choose "Check for updates". Updates install silently when Shizuku is authorized; otherwise Android asks you to confirm.
 - It does not record audio and only connects to GitHub to check for and download updates. Version 1.0.0 cannot update itself, so please install the new version once by hand.
 
-### 📝 Meeting notes (BETA, from 3.4.94)
+### 📝 Meeting notes (from 3.4.94)
 
-Tap record to capture a meeting: it tells speakers apart, writes a transcript, and lists a summary and to-dos, and events can be added to your calendar. You can also record the screen or import existing audio and video files. Free during the beta.
+Tap record to capture a meeting: it tells speakers apart, writes a transcript, and lists a summary and to-dos, and events can be added to your calendar. You can also record the screen or import existing audio and video files. From 3.4.97 it is free for 5 days, then a one-time purchase.
 
 - Speakers are told apart on your phone. Transcription can be offline or cloud; cloud transcription and AI summaries use your own API key. Without a key, key points are picked by keywords.
 - Get consent before recording.
