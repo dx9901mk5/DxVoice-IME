@@ -24,7 +24,7 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 
 ![PC 版畫面](docs/pc-app.png)
 
-**下載：[DxVideoTranslate.exe](https://github.com/dx9901mk5/DxVoice-IME/releases/download/pc-v0.3.1/DxVideoTranslate.exe)**（免安裝，直接執行）｜[版本說明](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.1)
+**下載：[DxVideoTranslate.exe](https://github.com/dx9901mk5/DxVoice-IME/releases/download/pc-v0.3.2/DxVideoTranslate.exe)**（免安裝，直接執行）｜[版本說明](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
 
 需要 64 位元的 Windows 10 2004 以上或 Windows 11。
 
@@ -41,7 +41,9 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 3. 離線翻譯：到「離線語言包」按「下載需要的語言包」，可選擇存放在哪個磁碟，下載可中斷再續傳，完成後不需要網路。雲端翻譯：到「API 金鑰」輸入金鑰。
 4. 播放影片，按「開始翻譯」。每一句都會唸完再接下一句；按「停止」會立刻停。
 
-**更新**：有新版時程式會提示，按「更新」就會下載並重新開啟，可在「版本與更新」關閉。0.3.0 沒有這個功能，請手動下載一次。
+**介面語言**：共 17 種，可在「設定」更換。
+
+**更新**：有新版時程式會提示，按「更新」就會下載並重新開啟，可在「設定」關閉。0.3.0 沒有這個功能，請手動下載一次。
 
 **API 金鑰與手機 App 的備份**
 
@@ -122,9 +124,9 @@ https://play.google.com/store/apps/details?id=com.dx9901mk5.pixelvoiceime
 <a id="pc-en"></a>
 ### 💻 PC version: Video voice translator (Windows)
 
-Translates foreign-language video playing on your PC in real time, speaks the translation aloud and lowers the original sound. Works with YouTube, streaming, meetings and local files. The interface is in Traditional Chinese.
+Translates foreign-language video playing on your PC in real time, speaks the translation aloud and lowers the original sound. Works with YouTube, streaming, meetings and local files. The interface is available in 17 languages.
 
-**Download: [DxVideoTranslate.exe](https://github.com/dx9901mk5/DxVoice-IME/releases/download/pc-v0.3.1/DxVideoTranslate.exe)** (portable, just run it) | [Release notes](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.1)
+**Download: [DxVideoTranslate.exe](https://github.com/dx9901mk5/DxVoice-IME/releases/download/pc-v0.3.2/DxVideoTranslate.exe)** (portable, just run it) | [Release notes](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
 
 Requires 64-bit Windows 10 version 2004 or later, or Windows 11.
 
@@ -135,11 +137,11 @@ Requires 64-bit Windows 10 version 2004 or later, or Windows 11.
 | Offline: other languages (Spanish, French, German, Portuguese, Thai, Vietnamese and more) | Language packs, about 2.1 GB | Same as above |
 
 1. Run the app. Windows may show "Windows protected your PC" because the file is not code-signed. After checking that it came from this page, choose "More info" → "Run anyway".
-2. Pick the translation mode (翻譯方式) and target language (翻譯成).
-3. Offline: open 離線語言包 and choose a drive, then press 下載需要的語言包. Downloads can be resumed. Cloud: enter your key under API 金鑰.
-4. Play a video and press 開始翻譯. Every sentence is spoken in full before the next one; 停止 stops at once.
+2. Pick the **Translation method** and **Translate to** language. The interface language is under Settings → App language.
+3. Offline: open **Offline packs** and choose a drive, then press **Download the packs you need**. Downloads can be resumed. Cloud: enter your key under **API keys**.
+4. Play a video and press the start button. Every sentence is spoken in full before the next one; the stop button stops at once.
 
-The app checks GitHub for new versions and asks before updating (turn it off under 版本與更新). Version 0.3.0 cannot update itself, so please download the new version once by hand.
+The app checks GitHub for new versions and asks before updating (turn it off under Settings). Version 0.3.0 cannot update itself, so please download the new version once by hand.
 
 - API keys can be restored or synced from the phone app's backup (turn on "Include API keys" on the phone first). Keys are encrypted with your Windows account and can be removed at any time.
 - Offline mode uses your graphics card when available and falls back to the processor. It needs the [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) and a Windows voice for the target language.
