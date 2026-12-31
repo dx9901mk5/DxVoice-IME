@@ -5,6 +5,11 @@ Download and testing links are in the [README](README.md). The app is distribute
 
 ---
 
+## 捷徑 App 1.1.1（2026-12-31）
+- 文字支援 17 種語言。
+- [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/vtlauncher-v1.1.1)
+- Text available in 17 languages.
+
 ## PC 版 0.3.2（2026-12-31）
 - 介面支援 17 種語言，可在「設定」更換。
 - [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
