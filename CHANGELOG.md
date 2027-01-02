@@ -15,6 +15,11 @@ Download and testing links are in the [README](README.md). The app is distribute
 - [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
 - Interface available in 17 languages.
 
+## 3.6.1（2027-01-02）
+- 支援的錄音工具自動錄完通話後，可直接在背景交給 DxVoice 做摘要，不跳畫面（需要錄音工具也更新；系統不准背景啟動時改用通知）。
+- 整理到一半被系統關掉會自動接續，打開 App 時也會接著做；重送沒完成的錄音會繼續整理。
+- Automatically recorded calls can be handed over and summarized in the background (the recording tool needs an update too), and interrupted processing resumes by itself.
+
 ## 3.6.0（2027-01-02）
 - 通話記錄會提醒疑似詐騙或推銷，只在手機上判斷，可能有誤（需搭配 Android 補強整合 CN v3.17.0 以上）。
 - 可把號碼標記為正常、推銷或詐騙，下次直接套用。
