@@ -15,6 +15,12 @@ Download and testing links are in the [README](README.md). The app is distribute
 - [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
 - Interface available in 17 languages.
 
+## 3.6.0（2027-01-02）
+- 通話記錄會提醒疑似詐騙或推銷，只在手機上判斷，可能有誤（需搭配 Android 補強整合 CN v3.17.0 以上）。
+- 可把號碼標記為正常、推銷或詐騙，下次直接套用。
+- 修正點整組會議通知只會打開首頁，以及更新後有時沒有顯示更新項目。
+- Call notes warn about possible scam or sales calls, checked only on your phone and not always right (needs Android Enhancer CN v3.17.0 or later). Numbers can be marked. Fixed grouped notifications opening the home page.
+
 ## 3.5.0（2027-01-02）
 - 會議摘要不用金鑰也能寫：可選離線摘要模型，部分機型可用手機內建的 Gemini Nano（不一定能用，使用時 App 要開在畫面上）。
 - 會議整理完成會跳出通知；建議行程可直接添加、編輯後添加或略過。
