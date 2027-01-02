@@ -1,6 +1,6 @@
 # DxVoice-IME 隱私權政策 / Privacy Policy
 
-**最後更新日期 / Last Updated**: 2026-12-30
+**最後更新日期 / Last Updated**: 2027-01-02
 
 [繁體中文](#繁體中文) | [English](#english)
 
@@ -78,6 +78,8 @@ Android 系統的自動備份不包含設定、詞庫、聲紋、API Key 或體�
 - **懸浮視窗、通知、前景服務、開機啟動、震動**：用於懸浮語音球及其在開機或更新後恢復、影片翻譯與會議記錄的浮動工具列，以及錄音與背景整理。
 - **模型下載**：從 GitHub 與 Hugging Face 下載語音與語言模型；翻譯模型由 Google ML Kit 下載。這些服務會看到您的 IP 位址等一般連線資訊。
 - **Google ML Kit**：翻譯在本機執行；依 Google 說明，ML Kit 可能向 Google 傳送效能與使用診斷資料。
+- **日曆（選用）**：會議記錄會建議可加入的行程。只有您在通知按「添加」並同意日曆權限時，App 才會讀取日曆清單，並把該行程寫入您的日曆；不讀取既有行程，也不上傳。按「編輯後添加」不需要此權限。
+- **手機內建模型（Gemini Nano）**：部分機型可在手機上寫會議摘要，逐字稿由系統的 Google AICore 在裝置端處理，不上傳。
 - **更新檢查**：僅 GitHub 發行版會向 GitHub 查詢新版本；Google Play 版由 Play 商店更新。
 - **免費體驗期紀錄**（Google Play 版）：為避免重裝後重新計算體驗期，App 會把裝置代碼（Android ID）經 SHA-256 雜湊後的值，以及 Pro、影片翻譯與會議記錄各自的體驗開始時間（會議記錄自 3.4.97 起記錄），以加密連線存到開發者使用的 Google Cloud Firestore 資料庫（位於台灣）。不含姓名、帳號、錄音或文字，不用於廣告或追蹤。Google 會看到您的 IP 位址等一般連線資訊。這筆紀錄會保留以判斷體驗期是否用過，解除安裝不會刪除；如需刪除請依第 3 節聯絡我們。
 - **內購**：由 Google Play 帳單系統處理，本應用程式不接觸您的付款資料。兌換碼由 Google Play 處理。
@@ -169,6 +171,8 @@ These require access to window information; item 4 briefly reads the text of the
 - **Overlay, notifications, foreground service, boot start, vibration**: for the floating button and restoring it after a restart or update, the floating toolbars of Video translate and meeting notes, and recording and background processing.
 - **Model downloads**: from GitHub and Hugging Face; translation models are downloaded by Google ML Kit. These services see ordinary connection data such as your IP address.
 - **Google ML Kit**: translation runs on-device; according to Google, ML Kit may send performance and usage diagnostics to Google.
+- **Calendar (optional)**: meeting notes suggest events you may want to add. Only when you tap Add in the notification and grant calendar access does the app read your list of calendars and write that event. It does not read existing events or upload anything. Edit, then add does not need this permission.
+- **Built-in phone model (Gemini Nano)**: on supported phones, meeting summaries can be written on the device. The transcript is processed locally by Google AICore and is not uploaded.
 - **Update checks**: only the GitHub build queries GitHub; the Google Play build is updated by Play.
 - **Free trial record** (Google Play build): so that reinstalling does not restart the trial, the app stores a SHA-256 hash of the device code (Android ID) and the start times of the Pro, Video translate, and meeting notes trials (meeting notes from version 3.4.97) in the developer's Google Cloud Firestore database (located in Taiwan), over an encrypted connection. It contains no name, account, audio, or text, and is not used for ads or tracking. Google sees ordinary connection data such as your IP address. The record is kept to tell whether the trial was used and is not removed when you uninstall; contact us (section 3) to request deletion.
 - **Payments**: handled by Google Play Billing; the app never sees your payment details. Promo codes are redeemed through Google Play.

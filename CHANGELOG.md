@@ -15,6 +15,13 @@ Download and testing links are in the [README](README.md). The app is distribute
 - [下載](https://github.com/dx9901mk5/DxVoice-IME/releases/tag/pc-v0.3.2)
 - Interface available in 17 languages.
 
+## 3.5.0（2027-01-02）
+- 會議摘要不用金鑰也能寫：可選離線摘要模型，部分機型可用手機內建的 Gemini Nano（不一定能用，使用時 App 要開在畫面上）。
+- 會議整理完成會跳出通知；建議行程可直接添加、編輯後添加或略過。
+- 摘要和逐字稿可匯出 Word 檔，匯入的錄音也適用。
+- 更新後第一次開啟會顯示更新項目，可關閉，也能在「關於」開回。
+- Meeting summaries without a key (offline model, or built-in Gemini Nano on supported phones), notifications with one-tap calendar actions, Word export, and a what's-new window after updates.
+
 ## PC 版 0.3.1（2026-12-29）
 - 每一句都會唸完，不再略過；落後時加快語速。按「停止」立刻停。
 - 修正影片音量偏小時，離線翻譯黏句或漏字；斷句更完整。
